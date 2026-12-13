@@ -19,8 +19,8 @@ files are `sunport.exe`, the `Sunport\` folder, `settings.ini` and the
 `SUNPORT_*` environment variables.
 
 **This repository contains no game files, code or assets.** You need your own
-legally obtained copy of the game. Sunport is not affiliated with or endorsed by
-the game's developer or publisher.
+copy of the game. Sunport is not affiliated with or endorsed by the game's
+developer or publisher.
 
 > **Questions and bug reports:** use [GitHub Issues](https://github.com/nikolascons/sunport/issues), with the archive from `sunport.exe zip-logs` attached.
 
