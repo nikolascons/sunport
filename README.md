@@ -7,11 +7,9 @@
 **Sunport** is a compatibility layer that runs an Xbox Series title natively on
 PC (Windows, or Linux through Proton) from files the user supplies.
 
-Sunport is a separate project based on [LarpCity](https://github.com/larpcity/larp),
-which in turn builds on CNF's original `larp`, VIctory, Darner and others. It is
-not LarpCity and is not endorsed by its maintainers. See [CREDITS.md](CREDITS.md)
-and the [Credits](#credits-contributors--license) section below for where the
-code comes from. All of it is licensed under GPL-3.0-or-later ([LICENSE](LICENSE)).
+Sunport builds on the work of several open-source projects and many contributors,
+all named in [CREDITS.md](CREDITS.md). All of it is licensed under
+GPL-3.0-or-later ([LICENSE](LICENSE)).
 
 A Sunport build shows `Sunport vX.Y.Z` after the game's title in the window's
 title bar (a build you compile yourself shows `Sunport dev`). The program and its
@@ -37,17 +35,6 @@ developer or publisher.
 | **[Community FAQ (Q&A)](docs/faq.md)** | Why RAM/FPS is better (UMA), Ray Tracing & resolution defaults, 5–10 min 8 GB crash fix, Profile Inspector `victory.exe` mistake, building from source |
 | **[Frame Generation](docs/frame-generation.md)** | Which generator works on which card, and the OptiScaler + MFG Unlocker setup for RTX 20/30 (2x–6x; method by maraciuca and ProcyonVan) |
 | **[CLI & Environment Variables Reference](docs/environment-variables.md)** | Every `sunport.exe` command and `SUNPORT_*` environment switch |
-
----
-
-## <a name="original-stock-source-vs-enhanced-fork"></a>Original Stock Source (CNF) vs. Sunport
-
-Both the **untouched original `larp` release (`1c2a608`)** and **Sunport** (our enhanced build, the one this README describes) are preserved in this repository:
-
-| Version | Branch / Release | Direct Source ZIP |
-|---|---|---|
-| **Sunport (Recommended)** | [`main`](https://github.com/nikolascons/sunport/tree/main) / [**Latest Release**](https://github.com/nikolascons/sunport/releases/latest) | [Download Sunport Source (.zip)](https://github.com/nikolascons/sunport/archive/refs/heads/main.zip) |
-| **Original Stock `larp` by CNF (`1c2a608`)** | [`stock-original`](https://github.com/larpcity/larp/tree/stock-original) branch / `v1c2a608-stock-original` git tag (archive — not on the Releases page) | [Download Stock Source (.zip)](https://github.com/larpcity/larp/archive/refs/tags/v1c2a608-stock-original.zip) |
 
 ---
 
@@ -204,21 +191,7 @@ See **[CONTRIBUTING.md](CONTRIBUTING.md)** for PR rules, CI checks, and how to j
 
 ---
 
-## Credits, Contributors & License
+## Credits & License
 
-### Upstream Foundations
-- **CNF (`larp` commit `1c2a608`, `GPL-3.0-or-later`)** — original `larp` base preserved untouched on the [`stock-original`](https://github.com/larpcity/larp/tree/stock-original) branch.
-- **VIctory** by Marvisak and contributors (`GPL-3.0-or-later`); the upstream repository currently answers with a DMCA takedown notice (HTTP 451).
-- **[Darner](https://github.com/tyr0nsur/Darner)** and contributors (`GPL-3.0-or-later`) for DualSense HID, button prompts, `nv-profile`, HDR10, exposure, AMD `amdxc64` fixes, phone audio, direct mouse camera, and Z-ROX controller hold.
-- **XCL** by ivall and contributors (`GPL-2.0-only`) as behavioral reference; the upstream repository currently answers with a DMCA takedown notice (HTTP 451).
-
-### Community Contributors & Maintainers
-Huge thanks to everyone whose PRs, debugging, DRED/RGD captures, and hardware testing made Sunport possible:
-- **Core Reviewers, GPU, Shaders, Memory & Stability:** `@vanya890`, `@ZerefDragnee1l`, `@Kal0s-design`, `@weidana678-star`, `@snakeed`, `@erdtreefaithful`, `@yyc160`, `@kadiratesdev`, `@ambrosia-works`, `@Lakanya`, `@smacket-dev`, `@prikhi`, `@SteamEngineAmur`, `@ExzoTikStyle`, `@unluckiestly`, `@mikakod`, `@az1111mb`, `@HolyRoses`, `@DriifterSelf`, `@Logan1h`, `@iws322112`, `@rtho782`, `@kirksw`, `@talfour`, `@Sans0001010`, `@owsware`, `@Bud-Open`, **Mitto** (`drawn-pipelines.txt` hot-PSO residency design).
-- **AMD RDNA Debugging, Live-Quads Breakthrough & Community Forks:** `@Dyll-Dot`, `@Skilletz-ttv`, `@Spo7ty`, `@iceboerg00` (`larp-amd`), `@Bov3rs` (`larp-amd`), `@Zelbrad` (`VIda-LARP`), `@StormicK` (`larp-amd-linux`), `@MrStuffnStuff` (`larp-amd-linux`, repository unavailable (HTTP 404)).
-- **Linux / SteamOS / Proton:** `@cadae`, `@r32601366`.
-- **Controls, Input, Ultrawide, UI & Localisation:** `@greedtv92`, `@IndianStalker`, `@Kassadd`, `@860776819`, `@Logard0`, `@Lynat1k`, `@Wraithstalker90`, `@H-Bole`, `@Magn-coder`, `@SheppardX`, `@Omnicrash`, `@compl3xity1337`.
-- **Fluxer Community Moderators:** **Xinsys** (`Xinsys#6772`) and **NotPecunia** (`9soqko#7988`).
-
-Licensed under **GPL-3.0-or-later**. See [LICENSE](LICENSE).
-
+Sunport is built on the work of other open-source projects and many contributors; they are
+named in [CREDITS.md](CREDITS.md). Licensed under **GPL-3.0-or-later**. See [LICENSE](LICENSE).
