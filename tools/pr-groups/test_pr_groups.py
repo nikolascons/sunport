@@ -41,7 +41,7 @@ class LinkTests(unittest.TestCase):
 
     def test_repo_reference_and_url_link_like_a_number(self):
         prs = [
-            pr(1, body="Fixes larpcity/larp#12"),
+            pr(1, body="Fixes nikolascons/sunport#12"),
             pr(2, body="Closes https://github.com/larpcity/larp/issues/12"),
             pr(3, body="Supersedes https://github.com/larpcity/larp/pull/1"),
         ]
@@ -99,7 +99,7 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(pr_groups.refs(pr(1, body=body)), set())
 
     def test_hub_noise_and_other_bases_do_not_link(self):
-        hub = "crates/larp-gpu/src/host.rs"
+        hub = "crates/sunport-gpu/src/host.rs"
         prs = [pr(n, files=[hub, "docs/x.md", "Cargo.toml"]) for n in range(1, pr_groups.HUB_LIMIT + 2)]
         prs += [pr(100, files=["src/only.rs"], base="amd-test"), pr(101, files=["src/only.rs"])]
         self.assertEqual(pr_groups.find_links(prs), {})
@@ -315,7 +315,7 @@ class FetchTests(unittest.TestCase):
 
                 with mock.patch.object(pr_groups, "gh", fake_gh):
                     with self.assertRaises(SystemExit) as cm:
-                        pr_groups.fetch_open_prs("larpcity/larp")
+                        pr_groups.fetch_open_prs("nikolascons/sunport")
                 self.assertIn("pagination", str(cm.exception))
                 self.assertLessEqual(len(calls), 2)
 

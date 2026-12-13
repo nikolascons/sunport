@@ -1,18 +1,18 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    Exercises 6-Play-Safe-Mode.bat against a mock bin\larp.exe.
+    Exercises 6-Play-Safe-Mode.bat against a mock bin\sunport.exe.
 
 .DESCRIPTION
-    Copies the launcher into a temporary Larp runtime and replaces
-    bin\larp.exe with a small compiled helper that records its arguments and
+    Copies the launcher into a temporary Sunport runtime and replaces
+    bin\sunport.exe with a small compiled helper that records its arguments and
     safe-mode environment and exits with a controlled code. The game is
     never started.
 
     Checks:
       * a clean first attempt exits with 0 and is not retried;
       * a controlled non-zero first attempt is retried exactly once with
-        LARP_SAFE_MODE=1, and both attempt logs are kept;
+        SUNPORT_SAFE_MODE=1, and both attempt logs are kept;
       * cache\pipelines is unchanged in both cases.
 
     Run from the repository:
@@ -33,23 +33,23 @@ using System;
 using System.IO;
 using System.Text;
 
-internal static class MockLarp
+internal static class MockSunport
 {
     private static int Main(string[] args)
     {
-        var record = Environment.GetEnvironmentVariable("LARP_MOCK_RECORD");
+        var record = Environment.GetEnvironmentVariable("SUNPORT_MOCK_RECORD");
         if (String.IsNullOrEmpty(record))
         {
-            Console.Error.WriteLine("LARP_MOCK_RECORD is not set");
+            Console.Error.WriteLine("SUNPORT_MOCK_RECORD is not set");
             return 99;
         }
 
-        bool safe = Environment.GetEnvironmentVariable("LARP_SAFE_MODE") == "1";
-        bool strict = Environment.GetEnvironmentVariable("LARP_SAFE_STRICT") == "1";
+        bool safe = Environment.GetEnvironmentVariable("SUNPORT_SAFE_MODE") == "1";
+        bool strict = Environment.GetEnvironmentVariable("SUNPORT_SAFE_STRICT") == "1";
         int failure = 0;
         if (!safe)
         {
-            Int32.TryParse(Environment.GetEnvironmentVariable("LARP_MOCK_NONSAFE_EXIT"), out failure);
+            Int32.TryParse(Environment.GetEnvironmentVariable("SUNPORT_MOCK_NONSAFE_EXIT"), out failure);
         }
 
         var text = new StringBuilder();
@@ -58,13 +58,13 @@ internal static class MockLarp
         text.AppendLine("strict=" + (strict ? "1" : "0"));
         text.AppendLine("exit=" + failure);
         text.AppendLine("args=" + String.Join(" ", args));
-        text.AppendLine("LARP_DISPLAY_MODE=" + Value("LARP_DISPLAY_MODE"));
-        text.AppendLine("LARP_PIPELINE_CACHE_DIR=" + Value("LARP_PIPELINE_CACHE_DIR"));
+        text.AppendLine("SUNPORT_DISPLAY_MODE=" + Value("SUNPORT_DISPLAY_MODE"));
+        text.AppendLine("SUNPORT_PIPELINE_CACHE_DIR=" + Value("SUNPORT_PIPELINE_CACHE_DIR"));
         text.AppendLine("END attempt");
         File.AppendAllText(record, text.ToString());
 
-        Console.WriteLine("mock larp: safe=" + (safe ? "1" : "0") + ", exit=" + failure);
-        Console.WriteLine("mock larp: args=" + String.Join(" ", args));
+        Console.WriteLine("mock sunport: safe=" + (safe ? "1" : "0") + ", exit=" + failure);
+        Console.WriteLine("mock sunport: args=" + String.Join(" ", args));
         return failure;
     }
 
@@ -92,7 +92,7 @@ function Assert-True {
 function New-TestRuntime {
     param([string]$Name)
     $root = Join-Path ([IO.Path]::GetTempPath()) (
-        'larp-safe-mode-test-{0}-{1}' -f $Name, [guid]::NewGuid().ToString('N').Substring(0, 8)
+        'sunport-safe-mode-test-{0}-{1}' -f $Name, [guid]::NewGuid().ToString('N').Substring(0, 8)
     )
     foreach ($dir in @('bin', 'logs', 'cache\pipelines', 'data', 'game')) {
         New-Item -ItemType Directory -Force -Path (Join-Path $root $dir) | Out-Null
@@ -101,22 +101,22 @@ function New-TestRuntime {
     Set-Content -LiteralPath (Join-Path $root 'game-dir.txt') -Value (Join-Path $root 'game') -Encoding Ascii
     Set-Content -LiteralPath (Join-Path $root 'cache\pipelines\marker.txt') -Value 'normal cache marker' -Encoding Ascii
     Copy-Item -LiteralPath $Launcher -Destination (Join-Path $root '6-Play-Safe-Mode.bat')
-    Install-MockLarp $root
+    Install-MockSunport $root
     return $root
 }
 
-function Install-MockLarp {
+function Install-MockSunport {
     param([string]$Root)
-    $source = Join-Path $Root 'MockLarp.cs'
+    $source = Join-Path $Root 'MockSunport.cs'
     Set-Content -LiteralPath $source -Value $mockSource -Encoding Ascii
     $csc = @(
         (Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'),
         (Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe')
     ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
     if (-not $csc) {
-        throw 'csc.exe (.NET Framework 4) was not found; cannot build the mock larp.exe'
+        throw 'csc.exe (.NET Framework 4) was not found; cannot build the mock sunport.exe'
     }
-    $exe = Join-Path $Root 'bin\larp.exe'
+    $exe = Join-Path $Root 'bin\sunport.exe'
     & $csc /nologo /target:exe "/out:$exe" $source | Out-Null
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $exe)) {
         throw "csc.exe failed to build $exe"
@@ -128,14 +128,14 @@ function Invoke-TestLauncher {
 
     # Do not inherit safe mode or cache overrides from the caller.
     foreach ($name in @(
-        'LARP_SAFE_MODE', 'LARP_SAFE_STRICT', 'LARP_NO_MODS', 'LARP_MFG_UNLOCKER',
-        'LARP_FRAME_GENERATION', 'LARP_DISPLAY_MODE', 'LARP_PIPELINE_CACHE_DIR',
-        'LARP_UPSCALER', 'LARP_SHADER_REPLACE'))
+        'SUNPORT_SAFE_MODE', 'SUNPORT_SAFE_STRICT', 'SUNPORT_NO_MODS', 'SUNPORT_MFG_UNLOCKER',
+        'SUNPORT_FRAME_GENERATION', 'SUNPORT_DISPLAY_MODE', 'SUNPORT_PIPELINE_CACHE_DIR',
+        'SUNPORT_UPSCALER', 'SUNPORT_SHADER_REPLACE'))
     {
         Remove-Item -LiteralPath "Env:$name" -ErrorAction SilentlyContinue
     }
-    $env:LARP_MOCK_RECORD = Join-Path $Root 'attempts.txt'
-    $env:LARP_MOCK_NONSAFE_EXIT = "$NonSafeExit"
+    $env:SUNPORT_MOCK_RECORD = Join-Path $Root 'attempts.txt'
+    $env:SUNPORT_MOCK_NONSAFE_EXIT = "$NonSafeExit"
 
     $info = New-Object System.Diagnostics.ProcessStartInfo
     $info.FileName = $env:ComSpec
@@ -202,11 +202,11 @@ function Test-CleanExit {
     $attempts = @(Read-Attempts $Root)
     Assert-Equal 0 $result.ExitCode 'clean run exit code'
     Assert-Equal 1 $attempts.Count 'clean run attempts'
-    Assert-Equal '0' $attempts[0].safe 'clean run LARP_SAFE_MODE'
+    Assert-Equal '0' $attempts[0].safe 'clean run SUNPORT_SAFE_MODE'
     Assert-Equal '0' $attempts[0].exit 'clean run mock exit'
-    Assert-Equal '<unset>' $attempts[0].LARP_PIPELINE_CACHE_DIR 'clean run LARP_PIPELINE_CACHE_DIR'
-    $first = Get-AttemptLogs $Root 'larp-recovery-first-*.log'
-    $safe = Get-AttemptLogs $Root 'larp-recovery-safe-*.log'
+    Assert-Equal '<unset>' $attempts[0].SUNPORT_PIPELINE_CACHE_DIR 'clean run SUNPORT_PIPELINE_CACHE_DIR'
+    $first = Get-AttemptLogs $Root 'sunport-recovery-first-*.log'
+    $safe = Get-AttemptLogs $Root 'sunport-recovery-safe-*.log'
     Assert-Equal 1 $first.Count 'clean run first-attempt logs'
     Assert-Equal 0 $safe.Count 'clean run Safe Mode logs'
     $cacheHash = Assert-CacheUnchanged $Root
@@ -215,30 +215,30 @@ function Test-CleanExit {
 
 function Test-RetryOnce {
     param([string]$Root)
-    # The launcher only passes LARP_SAFE_MODE=1. The rest of the override map
-    # (LARP_NO_MODS, the safe pipeline cache, budgets, ...) is applied inside
-    # larp itself (apps/larp/src/safe_mode.rs), so it is not expected in the
+    # The launcher only passes SUNPORT_SAFE_MODE=1. The rest of the override map
+    # (SUNPORT_NO_MODS, the safe pipeline cache, budgets, ...) is applied inside
+    # sunport itself (apps/sunport/src/safe_mode.rs), so it is not expected in the
     # mock's environment and is covered by the Rust tests instead.
     $result = Invoke-TestLauncher $Root 7
     $attempts = @(Read-Attempts $Root)
     Assert-Equal 0 $result.ExitCode 'retry run final exit code'
     Assert-Equal 2 $attempts.Count 'retry run attempts'
-    Assert-Equal '0' $attempts[0].safe 'first attempt LARP_SAFE_MODE'
+    Assert-Equal '0' $attempts[0].safe 'first attempt SUNPORT_SAFE_MODE'
     Assert-Equal '7' $attempts[0].exit 'controlled first-attempt exit'
-    Assert-Equal '1' $attempts[1].safe 'retry LARP_SAFE_MODE'
+    Assert-Equal '1' $attempts[1].safe 'retry SUNPORT_SAFE_MODE'
     Assert-Equal '0' $attempts[1].exit 'retry exit'
     Assert-True ($attempts[0].args -match '^run .*game_scarlett_master\.exe --execute$') 'first attempt arguments'
     Assert-True ($attempts[1].args -match '^run .*game_scarlett_master\.exe --execute$') 'retry arguments'
-    Assert-Equal 'borderless' $attempts[0].LARP_DISPLAY_MODE 'first attempt display mode'
-    Assert-Equal 'borderless' $attempts[1].LARP_DISPLAY_MODE 'the launcher still passes its display mode; larp itself overrides it in Safe Mode'
-    Assert-Equal '<unset>' $attempts[0].LARP_PIPELINE_CACHE_DIR 'first attempt pipeline cache'
-    Assert-Equal '<unset>' $attempts[1].LARP_PIPELINE_CACHE_DIR 'the launcher does not set the pipeline cache; larp sets it in Safe Mode'
-    $first = Get-AttemptLogs $Root 'larp-recovery-first-*.log'
-    $safe = Get-AttemptLogs $Root 'larp-recovery-safe-*.log'
+    Assert-Equal 'borderless' $attempts[0].SUNPORT_DISPLAY_MODE 'first attempt display mode'
+    Assert-Equal 'borderless' $attempts[1].SUNPORT_DISPLAY_MODE 'the launcher still passes its display mode; sunport itself overrides it in Safe Mode'
+    Assert-Equal '<unset>' $attempts[0].SUNPORT_PIPELINE_CACHE_DIR 'first attempt pipeline cache'
+    Assert-Equal '<unset>' $attempts[1].SUNPORT_PIPELINE_CACHE_DIR 'the launcher does not set the pipeline cache; sunport sets it in Safe Mode'
+    $first = Get-AttemptLogs $Root 'sunport-recovery-first-*.log'
+    $safe = Get-AttemptLogs $Root 'sunport-recovery-safe-*.log'
     Assert-Equal 1 $first.Count 'retry run first-attempt logs'
     Assert-Equal 1 $safe.Count 'retry run Safe Mode logs'
-    Assert-True ((Get-Content -LiteralPath $first[0].FullName -Raw) -match 'mock larp: safe=0, exit=7') 'first-attempt log content'
-    Assert-True ((Get-Content -LiteralPath $safe[0].FullName -Raw) -match 'mock larp: safe=1, exit=0') 'Safe Mode log content'
+    Assert-True ((Get-Content -LiteralPath $first[0].FullName -Raw) -match 'mock sunport: safe=0, exit=7') 'first-attempt log content'
+    Assert-True ((Get-Content -LiteralPath $safe[0].FullName -Raw) -match 'mock sunport: safe=1, exit=0') 'Safe Mode log content'
     $cacheHash = Assert-CacheUnchanged $Root
     Write-Host ('PASS controlled exit: exit=0, attempts=2 (first safe=0, retry safe=1), logs={0} ; {1}, cache marker sha256={2}' -f $first[0].FullName, $safe[0].FullName, $cacheHash.Substring(0, 12))
 }
@@ -249,7 +249,7 @@ if (-not (Test-Path -LiteralPath $Launcher)) {
 
 $roots = @()
 try {
-    Write-Host 'Safe Mode launcher tests (mock bin\larp.exe; the game is not started)'
+    Write-Host 'Safe Mode launcher tests (mock bin\sunport.exe; the game is not started)'
     foreach ($case in @(
         @{ Name = 'clean'; Run = { param($r) Test-CleanExit $r } },
         @{ Name = 'retry'; Run = { param($r) Test-RetryOnce $r } }

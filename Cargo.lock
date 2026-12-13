@@ -212,21 +212,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
-name = "larp"
+name = "sunport"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "blake3",
  "clap",
  "iced-x86",
- "larp-core",
- "larp-game",
- "larp-gpu",
- "larp-hle",
- "larp-loader",
- "larp-pe",
- "larp-shader",
- "larp-tracy",
+ "sunport-core",
+ "sunport-game",
+ "sunport-gpu",
+ "sunport-hle",
+ "sunport-loader",
+ "sunport-pe",
+ "sunport-shader",
+ "sunport-tracy",
  "memchr",
  "mimalloc",
  "tracing",
@@ -235,7 +235,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "larp-core"
+name = "sunport-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
@@ -246,19 +246,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "larp-formats"
+name = "sunport-formats"
 version = "0.1.0"
 dependencies = [
  "fast-bcpack",
 ]
 
 [[package]]
-name = "larp-game"
+name = "sunport-game"
 version = "0.1.0"
 dependencies = [
- "larp-core",
- "larp-formats",
- "larp-loader",
+ "sunport-core",
+ "sunport-formats",
+ "sunport-loader",
  "memchr",
  "thiserror",
  "tracing",
@@ -267,17 +267,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "larp-gpu"
+name = "sunport-gpu"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "blake3",
  "cc",
- "larp-core",
- "larp-formats",
- "larp-pipeline",
- "larp-shader",
- "larp-tracy",
+ "sunport-core",
+ "sunport-formats",
+ "sunport-pipeline",
+ "sunport-shader",
+ "sunport-tracy",
  "tracing",
  "windows",
  "windows-sys",
@@ -285,17 +285,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "larp-hle"
+name = "sunport-hle"
 version = "0.1.0"
 dependencies = [
  "blake3",
- "larp-core",
- "larp-formats",
- "larp-game",
- "larp-gpu",
- "larp-loader",
- "larp-pe",
- "larp-tracy",
+ "sunport-core",
+ "sunport-formats",
+ "sunport-game",
+ "sunport-gpu",
+ "sunport-loader",
+ "sunport-pe",
+ "sunport-tracy",
  "opus-pure",
  "tracing",
  "windows",
@@ -304,21 +304,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "larp-loader"
+name = "sunport-loader"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "blake3",
  "iced-x86",
- "larp-core",
- "larp-pe",
+ "sunport-core",
+ "sunport-pe",
  "thiserror",
  "tracing",
  "windows-sys",
 ]
 
 [[package]]
-name = "larp-pe"
+name = "sunport-pe"
 version = "0.1.0"
 dependencies = [
  "object",
@@ -326,23 +326,23 @@ dependencies = [
 ]
 
 [[package]]
-name = "larp-pipeline"
+name = "sunport-pipeline"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "blake3",
- "larp-core",
- "larp-tracy",
+ "sunport-core",
+ "sunport-tracy",
  "tracing",
 ]
 
 [[package]]
-name = "larp-shader"
+name = "sunport-shader"
 version = "0.1.0"
 dependencies = [
  "blake3",
- "larp-core",
- "larp-tracy",
+ "sunport-core",
+ "sunport-tracy",
  "thiserror",
  "windows",
  "windows-sys",
@@ -350,7 +350,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "larp-tracy"
+name = "sunport-tracy"
 version = "0.1.0"
 dependencies = [
  "tracy-client",

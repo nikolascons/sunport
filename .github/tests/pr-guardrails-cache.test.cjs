@@ -33,7 +33,7 @@ async function classify(files, changedFiles = files.length, baseRef = 'main', st
   return result;
 }
 
-const cache = 'crates/larp-gpu/src/shader_cache.rs';
+const cache = 'crates/sunport-gpu/src/shader_cache.rs';
 test('a closed explicitly associated PR receives no label changes or comment', async () => {
   const result = await classify([{ filename: cache }], 1, 'main', 'closed');
   assert.deepEqual(result, { added: [] });
@@ -42,7 +42,7 @@ test('a closed explicitly associated PR receives no label changes or comment', a
 for (const [name, file, affectsCache] of [
   ['GPU shader cache implementation', { filename: cache }, true],
   ['implementation renamed away', { filename: 'moved.rs', previous_filename: cache }, true],
-  ['shader translator', { filename: 'crates/larp-shader/src/lib.rs' }, true],
+  ['shader translator', { filename: 'crates/sunport-shader/src/lib.rs' }, true],
   ['replacement shader', { filename: 'shaders/replace/example.hlsl' }, true],
   ['similarly named GPU file', { filename: cache + '.bak' }, false],
 ]) {
@@ -69,7 +69,7 @@ test('a known shader change is sufficient even if more files are missing', async
 });
 
 for (const [name, protectedPath, expectedGate] of [
-  ['pipeline blobs', 'crates/larp-gpu/src/pipeline/blobs.rs', '**Review gate:**'],
+  ['pipeline blobs', 'crates/sunport-gpu/src/pipeline/blobs.rs', '**Review gate:**'],
   ['GitHub configuration', '.github/workflows/ci.yml', '**Security gate:**'],
 ]) {
   test(name + ' requires admin review when renamed away', async () => {
@@ -105,7 +105,7 @@ test('the linux-proton label goes by path, not by base branch', async () => {
 test('an incomplete file list requires both admin reviews for unreported paths', async () => {
   const changes = [
     { filename: 'README.md' },
-    { filename: 'crates/larp-gpu/src/pipeline/blobs.rs' },
+    { filename: 'crates/sunport-gpu/src/pipeline/blobs.rs' },
     { filename: '.github/workflows/ci.yml' },
   ];
   const { summary } = await classify(changes.slice(0, 1), changes.length);

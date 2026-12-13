@@ -89,7 +89,7 @@ Code:
   is a vendor or Wine gate only on a workaround for that vendor or Wine?
 - Module conventions: does code in an existing module use its neighbours'
   error type and style?
-- Switches: does each new `LARP_*` or `options.ini` switch have a plan to
+- Switches: does each new `SUNPORT_*` or `options.ini` switch have a plan to
   become the default or be removed?
 - Comments and commits: do comments state constraints rather than history,
   PR numbers or people? Are commit messages free of AI-attribution trailers
@@ -142,7 +142,7 @@ unless a privileged job consumes what it produces.
 - Inspect changes to anything that changes what CI executes:
   `.github/workflows/`, `**/build.rs`, `**/Cargo.toml`, `Cargo.lock` (new
   crates and their build scripts), `.cargo/config.toml`, `rust-toolchain.toml`.
-- Scan the PR's added Rust lines for things a larp change has no reason to do
+- Scan the PR's added Rust lines for things a sunport change has no reason to do
   in CI: network access, spawning processes, reading tokens or the
   environment wholesale, encoded blobs.
 

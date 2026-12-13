@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   mirror:
-    if: github.repository == 'larpcity/larp'
+    if: github.repository == 'nikolascons/sunport'
     runs-on: ubuntu-latest
     # The Radicle key lives in the 'mirror' environment, which only main, amd-test,
     # linux-test, stock-original and v* tags may use: a workflow run from any other
@@ -172,8 +172,8 @@ jobs:
               (( left > 1 )) || break
               # This is the fresh clone in the ephemeral runner workspace.
               # Discard partial output before trying another seed.
-              rm -rf -- larp
-              if bounded "$cap" rad clone "$rid" larp --seed "${peer%%@*}" --timeout "${cap}sec"; then
+              rm -rf -- sunport
+              if bounded "$cap" rad clone "$rid" sunport --seed "${peer%%@*}" --timeout "${cap}sec"; then
                 exit 0
               fi
             done
@@ -188,7 +188,7 @@ jobs:
             exit 1
           fi
           # END bounded-clone
-          cd larp
+          cd sunport
 
           git remote remove github 2>/dev/null || true
           git remote add github "https://github.com/${{ github.repository }}.git"

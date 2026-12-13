@@ -235,19 +235,19 @@ jobs:
             }
             const issueNotice = await check('Generate issue security notice', sample, 'NONE', removed, 'issue_comment', 'untrusted-user');
             assert.equal(issueNotice.createdBodies.length, 1, 'Expected one generated issue notice');
-            assert.ok(issueNotice.createdBodies[0].startsWith('<!-- larp-anti-malware-notice -->'), 'Issue notice marker missing');
-            await check('Marked bot notice is exempt even if it matches', '<!-- larp-anti-malware-notice -->\n' + sample,
+            assert.ok(issueNotice.createdBodies[0].startsWith('<!-- sunport-anti-malware-notice -->'), 'Issue notice marker missing');
+            await check('Marked bot notice is exempt even if it matches', '<!-- sunport-anti-malware-notice -->\n' + sample,
               'NONE', [], 'issue_comment', 'github-actions[bot]');
             await check('Generated issue notice text is safe without exemption', issueNotice.createdBodies[0], 'NONE', [], 'issue_comment', 'ordinary-user');
             await check('Generated issue notice does not recurse', issueNotice.createdBodies[0], 'NONE', [], 'issue_comment', 'github-actions[bot]');
 
             const reviewNotice = await check('Generate review security notice', sample, 'NONE', ['deleteReviewComment', 'createComment'], 'pull_request_review_comment', 'untrusted-user');
             assert.equal(reviewNotice.createdBodies.length, 1, 'Expected one generated review notice');
-            assert.ok(reviewNotice.createdBodies[0].startsWith('<!-- larp-anti-malware-notice -->'), 'Review notice marker missing');
+            assert.ok(reviewNotice.createdBodies[0].startsWith('<!-- sunport-anti-malware-notice -->'), 'Review notice marker missing');
             await check('Generated review notice does not recurse', reviewNotice.createdBodies[0], 'NONE', [], 'issue_comment', 'github-actions[bot]');
 
             await check('Unmarked bot payload is still moderated', sample, 'NONE', removed, 'issue_comment', 'github-actions[bot]');
-            await check('Untrusted author cannot forge notice marker', '<!-- larp-anti-malware-notice -->\n' + sample, 'NONE', removed, 'issue_comment', 'attacker');
+            await check('Untrusted author cannot forge notice marker', '<!-- sunport-anti-malware-notice -->\n' + sample, 'NONE', removed, 'issue_comment', 'attacker');
           })().catch(error => {
             console.error(error);
             process.exitCode = 1;
@@ -362,18 +362,18 @@ jobs:
 
       - name: Run shader tests with diagnostics
         if: steps.filter.outputs.code_changed == 'true'
-        run: cargo test --locked -p larp-shader --features diagnostics
+        run: cargo test --locked -p sunport-shader --features diagnostics
 
       - name: Build release binary
         if: steps.filter.outputs.code_changed == 'true'
-        run: cargo build --locked --release -p larp
+        run: cargo build --locked --release -p sunport
 
       - name: Upload PR test binary (7-day artifact, trusted authors only)
         if: github.event_name == 'pull_request' && steps.filter.outputs.code_changed == 'true' && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
         uses: actions/upload-artifact@v4
         with:
-          name: larp-pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
-          path: target/release/larp.exe
+          name: sunport-pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          path: target/release/sunport.exe
           retention-days: 7
           if-no-files-found: error
 
@@ -404,7 +404,7 @@ jobs:
       # WineHQ's development build for the runner's Ubuntu (26.04, resolute):
       # its d3dcompiler uses vkd3d 2.2, as players' GE-Proton 11 does. Ubuntu's
       # wine 10.0 (vkd3d 1.14) and WineHQ stable 11.0 (vkd3d 1.18) cannot
-      # compile some of larp-gpu's HLSL. A new runner image needs the matching
+      # compile some of sunport-gpu's HLSL. A new runner image needs the matching
       # build: https://dl.winehq.org/wine-builds/ubuntu/pool/main/w/wine/
       WINE_DEB: wine-devel_11.23~resolute-1_amd64.deb
       WINE_DEB_SHA256: 96b0d8eee0d3028bbf919d6a6495b8596af3c67ba68a56f2a35e06ad203d8784
@@ -485,7 +485,7 @@ jobs:
           rm cargo-xwin.tar.gz
           cargo xwin --version
 
-      # apps/larp's build script compiles the replacement shaders with dxc.
+      # apps/sunport's build script compiles the replacement shaders with dxc.
       - name: Install dxc
         if: steps.filter.outputs.code_changed == 'true'
         run: |
@@ -576,9 +576,9 @@ jobs:
           WINEDLLOVERRIDES: mscoree,mshtml=;winemenubuilder.exe=d;d3d12,d3d12core=n
           WINE_D3D_CONFIG: renderer=no3d
           # VK_DRIVER_FILES (set at install) names lavapipe alone; the run
-          # below gives it to larp-shader's binaries only. lavapipe lacks residencyNonResidentStrict, so vkd3d-proton caps
+          # below gives it to sunport-shader's binaries only. lavapipe lacks residencyNonResidentStrict, so vkd3d-proton caps
           # it at feature level 11_1, and FP32 denormal controls, so at shader
-          # model 6.0; larp-shader's device tests need 12_0 and 6.6. These make
+          # model 6.0; sunport-shader's device tests need 12_0 and 6.6. These make
           # vkd3d-proton report them anyway: a test that depends on FP32
           # denormals or tiled-resource behaviour may differ from hardware
           # here (the Windows job runs the same tests on WARP).
@@ -595,14 +595,14 @@ jobs:
           ran=0
           table="| Test binary | Exit | Passed | Failed | Ignored | Skipped |"$'\n'"|---|---|---|---|---|---|"
           bad=()
-          # lavapipe is the D3D12 device for larp-shader's binaries alone: their
+          # lavapipe is the D3D12 device for sunport-shader's binaries alone: their
           # GPU tests make their own SM 6.6 device and need one. Every other
           # binary runs with no Vulkan driver, as on a machine without a
-          # supported GPU: larp's host device refuses lavapipe (it lacks
+          # supported GPU: sunport's host device refuses lavapipe (it lacks
           # VK_KHR_fragment_shader_barycentric, so vkd3d-proton reports no
           # SV_Barycentrics and turns its mesh shaders off as well), and in a
           # test binary that refusal panics.
-          # Skipped on lavapipe: larp-shader tests whose "hardware" checks
+          # Skipped on lavapipe: sunport-shader tests whose "hardware" checks
           # expect a real GPU's results. Under this Wine's DXGI every device
           # looks the same, so lavapipe passes for the hardware adapter:
           shader_skips=(
@@ -618,7 +618,7 @@ jobs:
             name="$(basename "$exe")"
             log="$RUNNER_TEMP/$name.log"
             echo "::group::$name"
-            if [[ "$manifest" == */crates/larp-shader/Cargo.toml ]]; then
+            if [[ "$manifest" == */crates/sunport-shader/Cargo.toml ]]; then
               device=()
               args=(--exact)
               for t in "${shader_skips[@]}"; do args+=(--skip "$t"); done

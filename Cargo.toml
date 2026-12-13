@@ -11,16 +11,16 @@ publish = false
 
 [workspace.dependencies]
 # Internal crates
-larp-core = { path = "crates/larp-core" }
-larp-pe = { path = "crates/larp-pe" }
-larp-loader = { path = "crates/larp-loader" }
-larp-hle = { path = "crates/larp-hle" }
-larp-gpu = { path = "crates/larp-gpu" }
-larp-shader = { path = "crates/larp-shader" }
-larp-formats = { path = "crates/larp-formats" }
-larp-pipeline = { path = "crates/larp-pipeline" }
-larp-game = { path = "crates/larp-game" }
-larp-tracy = { path = "crates/larp-tracy" }
+sunport-core = { path = "crates/sunport-core" }
+sunport-pe = { path = "crates/sunport-pe" }
+sunport-loader = { path = "crates/sunport-loader" }
+sunport-hle = { path = "crates/sunport-hle" }
+sunport-gpu = { path = "crates/sunport-gpu" }
+sunport-shader = { path = "crates/sunport-shader" }
+sunport-formats = { path = "crates/sunport-formats" }
+sunport-pipeline = { path = "crates/sunport-pipeline" }
+sunport-game = { path = "crates/sunport-game" }
+sunport-tracy = { path = "crates/sunport-tracy" }
 
 # External crates
 anyhow = "1.0.104"
@@ -42,7 +42,7 @@ fast-bcpack = "=0.2.0"
 walkdir = "2.5.1"
 # Opus decoding for the console's audio decoder (BSD-3-Clause, pure Rust).
 opus-pure = "0.2.4"
-# The `larp` binary's global allocator (MIT; Microsoft's mimalloc, built
+# The `sunport` binary's global allocator (MIT; Microsoft's mimalloc, built
 # from C++ source with the host compiler, no malloc override).
 mimalloc = { version = "0.1.52", default-features = false }
 
@@ -69,18 +69,18 @@ opt-level = 2
 
 [profile.release]
 debug = "line-tables-only"
-# Across crates: every title call enters `larp-hle` and crosses into
-# `larp-gpu`, and without this nothing is inlined over that line.
+# Across crates: every title call enters `sunport-hle` and crosses into
+# `sunport-gpu`, and without this nothing is inlined over that line.
 lto = "thin"
 
 # The development build: release code generation plus the `diagnostics`
-# feature (`cargo build --profile diag -p larp --features diagnostics`),
+# feature (`cargo build --profile diag -p sunport --features diagnostics`),
 # kept in its own folder so it does not evict the plain release build.
 [profile.diag]
 inherits = "release"
 
 # The profiling build: release code generation plus the `tracy` feature
-# (`cargo build --profile tracy -p larp --features tracy`), in its own
+# (`cargo build --profile tracy -p sunport --features tracy`), in its own
 # folder beside release and diag.
 [profile.tracy]
 inherits = "release"

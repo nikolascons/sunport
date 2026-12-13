@@ -1,13 +1,13 @@
-# Shared helpers for larp Linux build, setup, and launch scripts.
+# Shared helpers for sunport Linux build, setup, and launch scripts.
 # Sourced by linux/build.sh, linux/setup.sh, and linux/run.sh.
 
-larp_repo_root() {
+sunport_repo_root() {
   local script_dir
   script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
   (cd "$script_dir/.." && pwd -P)
 }
 
-larp_abspath() {
+sunport_abspath() {
   local p="$1"
   if command -v realpath >/dev/null 2>&1; then
     realpath -m "$p"
@@ -18,14 +18,14 @@ larp_abspath() {
   fi
 }
 
-larp_is_inside_repo() {
+sunport_is_inside_repo() {
   local candidate repo
-  candidate="$(larp_abspath "$1")"
-  repo="$(larp_abspath "$2")"
+  candidate="$(sunport_abspath "$1")"
+  repo="$(sunport_abspath "$2")"
   [[ "$candidate" == "$repo" || "$candidate" == "$repo/"* ]]
 }
 
-larp_toolchain_channel() {
+sunport_toolchain_channel() {
   local repo_root="$1"
   local file="$repo_root/rust-toolchain.toml"
   local channel=""
@@ -35,14 +35,14 @@ larp_toolchain_channel() {
   printf '%s\n' "${channel:-1.98.1}"
 }
 
-larp_to_wine_path() {
+sunport_to_wine_path() {
   local abs
-  abs="$(larp_abspath "$1")"
+  abs="$(sunport_abspath "$1")"
   printf 'Z:%s\n' "${abs//\//\\}"
 }
 
 # An existing directory behind an absolute Wine drive path, for the archive mount.
-larp_wine_dir_on_host() {
+sunport_wine_dir_on_host() {
   local path="$1" prefix="$2" drive devices root tail
   # The runtime trims outer whitespace and double quotes on configured paths.
   while [[ "$path" == [[:space:]\"]* ]]; do path="${path:1}"; done
@@ -52,7 +52,7 @@ larp_wine_dir_on_host() {
   devices="$prefix/pfx/dosdevices"
   [[ -d "$devices" ]] || devices="$prefix/dosdevices"
   root="$devices/${drive,,}:"
-  # Before Proton creates the prefix, larp_to_wine_path assumes its default Z: mapping.
+  # Before Proton creates the prefix, sunport_to_wine_path assumes its default Z: mapping.
   if [[ ! -d "$devices" && "${drive,,}" == z ]]; then
     root=/
   fi
@@ -61,15 +61,15 @@ larp_wine_dir_on_host() {
   # Resolve parent components within the drive before following its mapping.
   tail="$(realpath -ms -- "${tail//\\//}")" || return 0
   if [[ -d "$root$tail" ]]; then
-    larp_abspath "$root$tail"
+    sunport_abspath "$root$tail"
   fi
 }
 
 # Sources linux.env (variables already set in the environment keep their
-# values), then sets LARP_LINUX_DATA and LARP_LINUX_CACHE where they are still
+# values), then sets SUNPORT_LINUX_DATA and SUNPORT_LINUX_CACHE where they are still
 # unset. One function, so that a `declare` in linux.env reaches the defaults.
-larp_load_dirs() {
-  local cfg="${LARP_LINUX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/larp/linux.env}"
+sunport_load_dirs() {
+  local cfg="${SUNPORT_LINUX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/sunport/linux.env}"
   local -a saved_names=()
   local -A saved_vals=()
   local var
@@ -81,7 +81,7 @@ larp_load_dirs() {
       saved_names+=("$var")
       saved_vals["$var"]="${!var}"
     fi
-  done < <(compgen -e LARP_ || true; printf '%s\n' WINEPREFIX PROTONPATH GAMEID VKD3D_CONFIG RADV_EXPERIMENTAL AMD_VULKAN_ICD VK_DRIVER_FILES VK_ICD_FILENAMES)
+  done < <(compgen -e SUNPORT_ || true; printf '%s\n' WINEPREFIX PROTONPATH GAMEID VKD3D_CONFIG RADV_EXPERIMENTAL AMD_VULKAN_ICD VK_DRIVER_FILES VK_ICD_FILENAMES)
 
   if [[ -f "$cfg" && "$cfg" != "/dev/null" ]]; then
     local allexport_was=0
@@ -98,56 +98,56 @@ larp_load_dirs() {
     export "$var=${saved_vals[$var]}"
   done
 
-  if [[ -n "${LARP_HOME:-}" ]]; then
-    LARP_LINUX_DATA="${LARP_LINUX_DATA:-$LARP_HOME}"
-    LARP_LINUX_CACHE="${LARP_LINUX_CACHE:-$LARP_HOME/cache}"
+  if [[ -n "${SUNPORT_HOME:-}" ]]; then
+    SUNPORT_LINUX_DATA="${SUNPORT_LINUX_DATA:-$SUNPORT_HOME}"
+    SUNPORT_LINUX_CACHE="${SUNPORT_LINUX_CACHE:-$SUNPORT_HOME/cache}"
   else
-    LARP_LINUX_DATA="${LARP_LINUX_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/larp}"
-    LARP_LINUX_CACHE="${LARP_LINUX_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/larp}"
+    SUNPORT_LINUX_DATA="${SUNPORT_LINUX_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/sunport}"
+    SUNPORT_LINUX_CACHE="${SUNPORT_LINUX_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/sunport}"
   fi
 }
 
-larp_load_config() {
+sunport_load_config() {
   local repo_root="$1"
-  larp_load_dirs
+  sunport_load_dirs
 
-  if larp_is_inside_repo "$LARP_LINUX_DATA" "$repo_root"; then
-    printf 'error: LARP_LINUX_DATA (%s) must be outside the larp repo (%s) because of .larp-root.\n' "$LARP_LINUX_DATA" "$repo_root" >&2
+  if sunport_is_inside_repo "$SUNPORT_LINUX_DATA" "$repo_root"; then
+    printf 'error: SUNPORT_LINUX_DATA (%s) must be outside the sunport repo (%s) because of .sunport-root.\n' "$SUNPORT_LINUX_DATA" "$repo_root" >&2
     return 1
   fi
-  if larp_is_inside_repo "$LARP_LINUX_CACHE" "$repo_root"; then
-    printf 'error: LARP_LINUX_CACHE (%s) must be outside the larp repo (%s) because of .larp-root.\n' "$LARP_LINUX_CACHE" "$repo_root" >&2
-    return 1
-  fi
-
-  export WINEPREFIX="${WINEPREFIX:-$LARP_LINUX_DATA/pfx}"
-  if larp_is_inside_repo "$WINEPREFIX" "$repo_root"; then
-    printf 'error: WINEPREFIX (%s) must be outside the larp repo (%s) because of .larp-root.\n' "$WINEPREFIX" "$repo_root" >&2
+  if sunport_is_inside_repo "$SUNPORT_LINUX_CACHE" "$repo_root"; then
+    printf 'error: SUNPORT_LINUX_CACHE (%s) must be outside the sunport repo (%s) because of .sunport-root.\n' "$SUNPORT_LINUX_CACHE" "$repo_root" >&2
     return 1
   fi
 
-  export LARP_LINUX_DATA
-  export LARP_LINUX_CACHE
-  export LARP_LINUX_DLSS_DIR="${LARP_LINUX_DLSS_DIR:-$LARP_LINUX_DATA/dlss}"
-  export LARP_LINUX_FSR_DIR="${LARP_LINUX_FSR_DIR:-$LARP_LINUX_DATA/fsr}"
-  export LARP_LINUX_LOG="${LARP_LINUX_LOG:-$LARP_LINUX_DATA/play.log}"
+  export WINEPREFIX="${WINEPREFIX:-$SUNPORT_LINUX_DATA/pfx}"
+  if sunport_is_inside_repo "$WINEPREFIX" "$repo_root"; then
+    printf 'error: WINEPREFIX (%s) must be outside the sunport repo (%s) because of .sunport-root.\n' "$WINEPREFIX" "$repo_root" >&2
+    return 1
+  fi
+
+  export SUNPORT_LINUX_DATA
+  export SUNPORT_LINUX_CACHE
+  export SUNPORT_LINUX_DLSS_DIR="${SUNPORT_LINUX_DLSS_DIR:-$SUNPORT_LINUX_DATA/dlss}"
+  export SUNPORT_LINUX_FSR_DIR="${SUNPORT_LINUX_FSR_DIR:-$SUNPORT_LINUX_DATA/fsr}"
+  export SUNPORT_LINUX_LOG="${SUNPORT_LINUX_LOG:-$SUNPORT_LINUX_DATA/play.log}"
 }
 
 # Whether the Proton at $1 can run FSR 4 in place of FSR 3.1.
-larp_proton_has_fsr4() {
+sunport_proton_has_fsr4() {
   [[ -f "$1/proton" ]] &&
     grep -q 'PROTON_FSR4_UPGRADE' "$1/proton" 2>/dev/null &&
     grep -aq 'UpdateFfxApiProviderEx' "$1/files/lib/wine/x86_64-windows/amdxc64.dll" 2>/dev/null
 }
 
 # Whether a Vulkan ICD manifest file or directory entry selects Mesa RADV.
-larp_icd_entry_is_radv() {
+sunport_icd_entry_is_radv() {
   local entry="$1"
   if [[ -d "$entry" ]]; then
     local f
     for f in "$entry"/*.json; do
       [[ -f "$f" ]] || continue
-      if larp_icd_entry_is_radv "$f"; then
+      if sunport_icd_entry_is_radv "$f"; then
         return 0
       fi
     done
@@ -163,9 +163,9 @@ larp_icd_entry_is_radv() {
 
 # Whether an existing Vulkan ICD manifest file is a non-RADV AMD driver
 # (AMDVLK or AMDGPU-PRO).
-larp_icd_manifest_is_non_radv_amd() {
+sunport_icd_manifest_is_non_radv_amd() {
   local file="$1"
-  if larp_icd_entry_is_radv "$file"; then
+  if sunport_icd_entry_is_radv "$file"; then
     return 1
   fi
   local base="${file##*/}"
@@ -178,8 +178,8 @@ larp_icd_manifest_is_non_radv_amd() {
 
 # Whether the active Linux Vulkan setup targets AMD RADV (rather than NVIDIA,
 # AMDVLK, or AMDGPU-PRO).
-larp_using_radv() {
-  local gpu="${1:-$(larp_detect_gpu)}"
+sunport_using_radv() {
+  local gpu="${1:-$(sunport_detect_gpu)}"
   [[ "$gpu" == "amd" ]] || return 1
 
   # Explicit AMD Vulkan ICD selection (e.g. AMD_VULKAN_ICD=AMDVLK or PRO).
@@ -199,7 +199,7 @@ larp_using_radv() {
     IFS=':' read -r -a entries <<< "$driver_files" || true
     for entry in "${entries[@]}"; do
       [[ -n "$entry" ]] || continue
-      if larp_icd_entry_is_radv "$entry"; then
+      if sunport_icd_entry_is_radv "$entry"; then
         return 0
       fi
     done
@@ -211,9 +211,9 @@ larp_using_radv() {
   # RADV manifest is present; treat the host as non-RADV when AMDVLK or
   # AMDGPU-PRO manifests exist without any RADV manifest.
   local -a icd_dirs=()
-  if [[ -n "${LARP_VULKAN_ICD_DIRS+x}" ]]; then
-    if [[ -n "$LARP_VULKAN_ICD_DIRS" ]]; then
-      IFS=':' read -r -a icd_dirs <<< "$LARP_VULKAN_ICD_DIRS" || true
+  if [[ -n "${SUNPORT_VULKAN_ICD_DIRS+x}" ]]; then
+    if [[ -n "$SUNPORT_VULKAN_ICD_DIRS" ]]; then
+      IFS=':' read -r -a icd_dirs <<< "$SUNPORT_VULKAN_ICD_DIRS" || true
     fi
   else
     icd_dirs=(
@@ -240,9 +240,9 @@ larp_using_radv() {
     [[ -d "$dir" ]] || continue
     for manifest in "$dir"/*.json; do
       [[ -f "$manifest" ]] || continue
-      if larp_icd_entry_is_radv "$manifest"; then
+      if sunport_icd_entry_is_radv "$manifest"; then
         has_radv=1
-      elif larp_icd_manifest_is_non_radv_amd "$manifest"; then
+      elif sunport_icd_manifest_is_non_radv_amd "$manifest"; then
         has_other_amd=1
       fi
     done
@@ -263,7 +263,7 @@ larp_using_radv() {
 # folder name): the build's version file ("<timestamp> GE-Proton11-3") when
 # it has one, so a renamed folder still names its build there, else the
 # folder name. Status 1 when neither names a GE-Proton build.
-larp_ge_proton_build() {
+sunport_ge_proton_build() {
   local cand="$1" ver
   if [[ "$cand" == */* && -f "$cand/version" ]]; then
     ver="$(<"$cand/version")"
@@ -281,15 +281,15 @@ larp_ge_proton_build() {
 
 # Whether the Proton directory at $1 is known to crash/abort on AMD RADV during
 # auto-selection (explicit PROTONPATH still overrides).
-larp_proton_radv_skip() {
+sunport_proton_radv_skip() {
   local cand="$1"
   local name="${cand##*/}"
   local ver cachy_date ge_major ge_minor
 
   # GE-Proton 11 before 11-16 crashes RADV once host ray tracing starts
   # (11-3 seen). Match official names like GE-Proton11-3-x86_64 and renamed
-  # copies alike, by the build larp_ge_proton_build names.
-  if read -r ge_major ge_minor < <(larp_ge_proton_build "$cand") \
+  # copies alike, by the build sunport_ge_proton_build names.
+  if read -r ge_major ge_minor < <(sunport_ge_proton_build "$cand") \
     && ((10#$ge_major == 11 && 10#$ge_minor < 16)); then
     return 0
   fi
@@ -313,11 +313,11 @@ larp_proton_radv_skip() {
 # Whether a GE-Proton build ($1: its directory, or a folder name) is a build
 # whose vkd3d-proton has the dxil-spirv structurizer fix (GE-Proton11-16 and
 # later, GE-Proton12+): older ones translate some of the title's shaders into
-# SPIR-V a driver can crash on. The build is the one larp_ge_proton_build
+# SPIR-V a driver can crash on. The build is the one sunport_ge_proton_build
 # names (version file when present, else folder name).
-larp_ge_proton_fixed() {
+sunport_ge_proton_fixed() {
   local major minor
-  read -r major minor < <(larp_ge_proton_build "$1") || return 1
+  read -r major minor < <(sunport_ge_proton_build "$1") || return 1
   if ((10#$major > 11)) || { ((10#$major == 11)) && ((10#$minor >= 16)); }; then
     return 0
   fi
@@ -326,11 +326,11 @@ larp_ge_proton_fixed() {
 
 # A sort key for a Proton directory: its GE-Proton build version in canonical
 # GE-Proton<major>-<minor> form when it is a GE build (by version file or
-# folder name, larp_ge_proton_build), else its folder name. Version sort on
+# folder name, sunport_ge_proton_build), else its folder name. Version sort on
 # this key ranks builds alike however their folders are named.
-larp_ge_proton_sort_key() {
+sunport_ge_proton_sort_key() {
   local cand="$1" major minor
-  if read -r major minor < <(larp_ge_proton_build "$cand"); then
+  if read -r major minor < <(sunport_ge_proton_build "$cand"); then
     printf 'GE-Proton%02d-%02d\n' "$((10#$major))" "$((10#$minor))"
   else
     printf '%s\n' "${cand##*/}"
@@ -338,16 +338,16 @@ larp_ge_proton_sort_key() {
 }
 
 # The newest Proton under the given Steam roots' compatibilitytools.d, or the
-# system-wide one ($LARP_SYSTEM_COMPAT_TOOLS, /usr/share/steam/compatibilitytools.d),
+# system-wide one ($SUNPORT_SYSTEM_COMPAT_TOOLS, /usr/share/steam/compatibilitytools.d),
 # that can run FSR 4; nothing when there is none. Newest by build version
 # (GE-Proton11-16 before GE-Proton11-3, however their folders are named),
 # whichever root it is under.
-larp_find_fsr4_proton() {
+sunport_find_fsr4_proton() {
   local root cand
-  local system="${LARP_SYSTEM_COMPAT_TOOLS:-/usr/share/steam/compatibilitytools.d}"
+  local system="${SUNPORT_SYSTEM_COMPAT_TOOLS:-/usr/share/steam/compatibilitytools.d}"
   local tier ge_major ge_minor
   local use_radv=0
-  if larp_using_radv amd; then
+  if sunport_using_radv amd; then
     use_radv=1
   fi
   while IFS=$'\t' read -r tier _ cand; do
@@ -355,15 +355,15 @@ larp_find_fsr4_proton() {
     # v1.2.3-linux.1): besides the RADV ray-tracing crash, its vkd3d-proton's
     # dxil-spirv mistranslates some of the title's shaders on any driver.
     # The proton-cachyos date guard stays RADV-only. A renamed copy is named
-    # by its version file (larp_ge_proton_build).
-    if read -r ge_major ge_minor < <(larp_ge_proton_build "$cand") \
+    # by its version file (sunport_ge_proton_build).
+    if read -r ge_major ge_minor < <(sunport_ge_proton_build "$cand") \
       && ((10#$ge_major == 11 && 10#$ge_minor < 16)); then
       continue
     fi
-    if [[ "$use_radv" -eq 1 ]] && larp_proton_radv_skip "$cand"; then
+    if [[ "$use_radv" -eq 1 ]] && sunport_proton_radv_skip "$cand"; then
       continue
     fi
-    if larp_proton_has_fsr4 "$cand"; then
+    if sunport_proton_has_fsr4 "$cand"; then
       printf '%s\n' "$cand"
       return 0
     fi
@@ -379,14 +379,14 @@ larp_find_fsr4_proton() {
       # under reverse ASCII version sort regardless of build recency.
       # (Only a GE-Proton with the shader translation fix; older ones go
       # with the rest.) Within a tier, candidates sort by build version
-      # (larp_ge_proton_sort_key), so a renamed folder does not outrank a
+      # (sunport_ge_proton_sort_key), so a renamed folder does not outrank a
       # newer canonical name.
-      if larp_ge_proton_fixed "$cand"; then
+      if sunport_ge_proton_fixed "$cand"; then
         tier=2
       else
         tier=1
       fi
-      printf '%s\t%s\t%s\n' "$tier" "$(larp_ge_proton_sort_key "$cand")" "$cand"
+      printf '%s\t%s\t%s\n' "$tier" "$(sunport_ge_proton_sort_key "$cand")" "$cand"
     done | sort -t$'\t' -k1,1nr -k2,2Vr
   )
   return 1
@@ -394,12 +394,12 @@ larp_find_fsr4_proton() {
 
 # Whether the Proton directory $1 is skipped on RADV ($2 = 1 when RADV is in
 # use): when it is, its folder name is recorded in the caller's seen_skipped
-# and skipped_radv for the closing note. Only called from larp_find_proton,
+# and skipped_radv for the closing note. Only called from sunport_find_proton,
 # whose locals those are (bash dynamic scope).
-larp_radv_skip_note() {
+sunport_radv_skip_note() {
   local cand="$1" skip_name
   [[ "$2" -eq 1 ]] || return 1
-  larp_proton_radv_skip "$cand" || return 1
+  sunport_proton_radv_skip "$cand" || return 1
   skip_name="${cand##*/}"
   if [[ -z "${seen_skipped[$skip_name]:-}" ]]; then
     seen_skipped["$skip_name"]=1
@@ -408,7 +408,7 @@ larp_radv_skip_note() {
   return 0
 }
 
-larp_find_proton() {
+sunport_find_proton() {
   if [[ -n "${PROTONPATH:-}" ]]; then
     if [[ -f "$PROTONPATH/proton" ]]; then
       printf '%s\n' "$PROTONPATH"
@@ -423,15 +423,15 @@ larp_find_proton() {
     "$HOME/.steam/steam"
     "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam"
   )
-  local system="${LARP_SYSTEM_COMPAT_TOOLS:-/usr/share/steam/compatibilitytools.d}"
+  local system="${SUNPORT_SYSTEM_COMPAT_TOOLS:-/usr/share/steam/compatibilitytools.d}"
   # Also discover secondary Steam library folders from libraryfolders.vdf (#720).
   local -a library_roots=()
   local -A seen_roots=()
   local -a skipped_radv=()
   local -A seen_skipped=()
   local root vdf lib cand gpu use_radv=0
-  gpu="$(larp_detect_gpu)"
-  if larp_using_radv "$gpu"; then
+  gpu="$(sunport_detect_gpu)"
+  if sunport_using_radv "$gpu"; then
     use_radv=1
   fi
 
@@ -440,7 +440,7 @@ larp_find_proton() {
   # UpdateFfxApiProviderEx): GE-Proton 11, proton-cachyos. Proton
   # Experimental runs FSR 3.1 only.
   if [[ "$gpu" == "amd" ]]; then
-    cand="$(larp_find_fsr4_proton "${steam_roots[@]}" || true)"
+    cand="$(sunport_find_fsr4_proton "${steam_roots[@]}" || true)"
     if [[ -n "$cand" ]]; then
       printf '%s\n' "$cand"
       return 0
@@ -477,7 +477,7 @@ larp_find_proton() {
   # dxil-spirv cannot structure some of the title's shaders.
   for root in "${library_roots[@]}"; do
     while IFS= read -r cand; do
-      if [[ -f "$cand/proton" ]] && larp_ge_proton_fixed "$cand"; then
+      if [[ -f "$cand/proton" ]] && sunport_ge_proton_fixed "$cand"; then
         printf '%s\n' "$cand"
         return 0
       fi
@@ -487,7 +487,7 @@ larp_find_proton() {
   for root in "${library_roots[@]}"; do
     while IFS= read -r cand; do
       if [[ -f "$cand/proton" ]]; then
-        if larp_radv_skip_note "$cand" "$use_radv"; then
+        if sunport_radv_skip_note "$cand" "$use_radv"; then
           continue
         fi
         printf '%s\n' "$cand"
@@ -497,7 +497,7 @@ larp_find_proton() {
 
     while IFS= read -r cand; do
       if [[ -f "$cand/proton" ]]; then
-        if larp_radv_skip_note "$cand" "$use_radv"; then
+        if sunport_radv_skip_note "$cand" "$use_radv"; then
           continue
         fi
         printf '%s\n' "$cand"
@@ -512,7 +512,7 @@ larp_find_proton() {
   if [[ -d "$system" ]]; then
     while IFS= read -r cand; do
       if [[ -f "$cand/proton" ]]; then
-        if larp_radv_skip_note "$cand" "$use_radv"; then
+        if sunport_radv_skip_note "$cand" "$use_radv"; then
           continue
         fi
         printf '%s\n' "$cand"
@@ -533,11 +533,11 @@ larp_find_proton() {
 }
 
 # Whether play.log $1 shows a run that ended before its first frame (#4000):
-# larp's stall watch said no frame was begun in frame 1, and no swap chain
+# sunport's stall watch said no frame was begun in frame 1, and no swap chain
 # was ever made. One grep each, never a pipe into `grep -q` (under pipefail
 # the first grep's SIGPIPE would read as "not found"); -a because the log has
 # colour escapes and CRLF line ends.
-larp_log_no_first_frame() {
+sunport_log_no_first_frame() {
   local log="$1"
   [[ -r "$log" ]] || return 1
   if ! grep -aqE 'stall: no frame begun for [0-9]+ s \(frame 1\)' "$log"; then
@@ -549,13 +549,13 @@ larp_log_no_first_frame() {
   return 0
 }
 
-# The newest shader-fixed GE-Proton (larp_ge_proton_fixed) under the usual
+# The newest shader-fixed GE-Proton (sunport_ge_proton_fixed) under the usual
 # Steam roots' compatibilitytools.d or the system-wide folder, newest by
 # build version (renamed folders included, however they are named),
 # whichever root it is under; nothing (status 1) when none.
-larp_find_fixed_ge_proton() {
+sunport_find_fixed_ge_proton() {
   local root cand
-  local system="${LARP_SYSTEM_COMPAT_TOOLS:-/usr/share/steam/compatibilitytools.d}"
+  local system="${SUNPORT_SYSTEM_COMPAT_TOOLS:-/usr/share/steam/compatibilitytools.d}"
   local -a roots=(
     "$HOME/.local/share/Steam/compatibilitytools.d"
     "$HOME/.steam/root/compatibilitytools.d"
@@ -564,7 +564,7 @@ larp_find_fixed_ge_proton() {
     "$system"
   )
   while IFS=$'\t' read -r _ cand; do
-    if [[ -f "$cand/proton" ]] && larp_ge_proton_fixed "$cand"; then
+    if [[ -f "$cand/proton" ]] && sunport_ge_proton_fixed "$cand"; then
       printf '%s\n' "$cand"
       return 0
     fi
@@ -572,35 +572,35 @@ larp_find_fixed_ge_proton() {
     for root in "${roots[@]}"; do
       compgen -G "$root/*" 2>/dev/null || true
     done | while IFS= read -r cand; do
-      printf '%s\t%s\n' "$(larp_ge_proton_sort_key "$cand")" "$cand"
+      printf '%s\t%s\n' "$(sunport_ge_proton_sort_key "$cand")" "$cand"
     done | sort -t$'\t' -k1,1Vr
   )
   return 1
 }
 
 # After a run: when play.log $1 shows that the run under the Proton at $2
-# ended before its first frame (larp_log_no_first_frame), says so on stderr
+# ended before its first frame (sunport_log_no_first_frame), says so on stderr
 # with what is known (#4000): on one NVIDIA machine Proton Experimental
 # experimental-11.0-20261123b never began frame 1 (title's watchdog at
 # +0x2215c35) where GE-Proton 11-17 presents with the same prefix and caches;
 # why is not known yet. Names a shader-fixed GE-Proton to try when one is
 # installed. Says nothing after any other run; always status 0.
-larp_no_first_frame_hint() {
+sunport_no_first_frame_hint() {
   local log="$1" proton="$2" name ver="" ge
-  larp_log_no_first_frame "$log" || return 0
+  sunport_log_no_first_frame "$log" || return 0
   name="${proton##*/}"
   if [[ -r "$proton/version" ]]; then
     ver="$(head -n 1 "$proton/version" 2>/dev/null || true)"
   fi
   {
-    printf 'note: larp ended before its first frame under %s%s\n' "$name" "${ver:+ ($ver)}"
+    printf 'note: sunport ended before its first frame under %s%s\n' "$name" "${ver:+ ($ver)}"
     printf '      (play.log: "stall: no frame begun ... (frame 1)", and no swap chain was made).\n'
-    if larp_ge_proton_fixed "$proton"; then
-      printf '      Please report it with the logs (larp.exe zip-logs) and a PROTON_LOG=1 run.\n'
+    if sunport_ge_proton_fixed "$proton"; then
+      printf '      Please report it with the logs (sunport.exe zip-logs) and a PROTON_LOG=1 run.\n'
     else
       printf '      Seen with Proton Experimental experimental-11.0-20261123b, where GE-Proton 11-17\n'
       printf '      presents on the same machine (#4000). The cause is not known yet.\n'
-      ge="$(larp_find_fixed_ge_proton || true)"
+      ge="$(sunport_find_fixed_ge_proton || true)"
       if [[ -n "$ge" ]]; then
         printf '      Try this GE-Proton: PROTONPATH=%q linux/run.sh ...\n' "$ge"
       else
@@ -612,8 +612,8 @@ larp_no_first_frame_hint() {
   return 0
 }
 
-larp_detect_gpu() {
-  local override="${LARP_LINUX_GPU:-auto}"
+sunport_detect_gpu() {
+  local override="${SUNPORT_LINUX_GPU:-auto}"
   override="${override,,}"
   case "$override" in
     nvidia|amd)
@@ -622,7 +622,7 @@ larp_detect_gpu() {
       ;;
   esac
 
-  local drm_dir="${LARP_DRM_SYSFS:-/sys/class/drm}"
+  local drm_dir="${SUNPORT_DRM_SYSFS:-/sys/class/drm}"
   local vendor_file vendor has_nvidia=0 has_amd=0
   for vendor_file in "$drm_dir"/card*/device/vendor; do
     [[ -r "$vendor_file" ]] || continue
@@ -643,13 +643,13 @@ larp_detect_gpu() {
   fi
 }
 
-larp_wine_system32_dir() {
+sunport_wine_system32_dir() {
   printf '%s/pfx/drive_c/windows/system32\n' "$WINEPREFIX"
 }
 
-larp_has_native_d3dcompiler() {
+sunport_has_native_d3dcompiler() {
   local dll size
-  dll="$(larp_wine_system32_dir)/d3dcompiler_47.dll"
+  dll="$(sunport_wine_system32_dir)/d3dcompiler_47.dll"
   [[ -f "$dll" ]] || return 1
   if command -v stat >/dev/null 2>&1; then
     size="$(stat -c '%s' "$dll" 2>/dev/null || echo 0)"
@@ -658,24 +658,24 @@ larp_has_native_d3dcompiler() {
   fi
   [[ "$size" -ge 1000000 ]]
 }
-# Whether the prefix's user.reg (arg 1) reports Windows 11 to larp.exe (Wine's per-program
+# Whether the prefix's user.reg (arg 1) reports Windows 11 to sunport.exe (Wine's per-program
 # AppDefaults "Version"), as linux/run.sh sets it on AMD for FSR frame generation.
-larp_has_win11_appdefault() {
+sunport_has_win11_appdefault() {
   [[ -f "$1" ]] || return 1
   awk '
-    /^\[/ { inside = (tolower($0) ~ /^\[software\\+wine\\+appdefaults\\+larp\.exe\]/) ; next }
+    /^\[/ { inside = (tolower($0) ~ /^\[software\\+wine\\+appdefaults\\+sunport\.exe\]/) ; next }
     inside && tolower($0) ~ /^"version"="win11"/ { found = 1 }
     END { exit found ? 0 : 1 }
   ' "$1"
 }
-larp_has_old_d3dcompiler() {
+sunport_has_old_d3dcompiler() {
   local dll
-  dll="$(larp_wine_system32_dir)/d3dcompiler_47.dll"
+  dll="$(sunport_wine_system32_dir)/d3dcompiler_47.dll"
   [[ -f "$dll" ]] && [[ "$(sha256sum "$dll" | cut -d ' ' -f 1)" == "e994847e01a6f1e4cbdc5a864616ac262f67ee4f14db194984661a8d927ab7f4" ]]
 }
 
 
-larp_find_nvidia_wine_dir() {
+sunport_find_nvidia_wine_dir() {
   local dirs=(
     "/run/opengl-driver/lib/nvidia/wine"
     "/usr/lib/nvidia/wine"
@@ -693,7 +693,7 @@ larp_find_nvidia_wine_dir() {
   return 1
 }
 
-larp_collect_pv_paths() {
+sunport_collect_pv_paths() {
   local -a raw_paths=()
   local item existing target parent
 
@@ -713,11 +713,11 @@ larp_collect_pv_paths() {
           raw_paths+=("$parent")
         fi
       fi
-      parent="$(larp_abspath "$item")"
+      parent="$(sunport_abspath "$item")"
       [[ -f "$parent" ]] && parent="$(dirname "$parent")"
       raw_paths+=("$parent")
     else
-      raw_paths+=("$(larp_abspath "$item")")
+      raw_paths+=("$(sunport_abspath "$item")")
     fi
   done
 
@@ -741,24 +741,24 @@ larp_collect_pv_paths() {
   printf '%s\n' "${filtered[*]:-}"
 }
 
-# The cache directory larp_load_config settles on, without its checks. A script
+# The cache directory sunport_load_config settles on, without its checks. A script
 # that has not loaded the configuration (build.sh) gets it from a subshell, so
 # that nothing from linux.env reaches its environment.
-larp_cache_dir() {
-  if [[ -n "${LARP_LINUX_CACHE:-}" ]]; then
-    printf '%s\n' "$LARP_LINUX_CACHE"
+sunport_cache_dir() {
+  if [[ -n "${SUNPORT_LINUX_CACHE:-}" ]]; then
+    printf '%s\n' "$SUNPORT_LINUX_CACHE"
   else
-    (larp_load_dirs >/dev/null && printf '%s\n' "$LARP_LINUX_CACHE")
+    (sunport_load_dirs >/dev/null && printf '%s\n' "$SUNPORT_LINUX_CACHE")
   fi
 }
 
 # Every file of the checkout that flake.nix reads, itself included. All of
 # them sit in the root of the checkout.
-LARP_NIX_FLAKE_FILES=(flake.nix flake.lock)
+SUNPORT_NIX_FLAKE_FILES=(flake.nix flake.lock)
 
 # Percent-encodes a path for use in a `path:` flake reference, which is a URL:
 # a space, `#`, `?` or `%` in it would otherwise be misread or rejected.
-larp_url_encode_path() {
+sunport_url_encode_path() {
   local LC_ALL=C s="$1" out="" c i
   for ((i = 0; i < ${#s}; i++)); do
     c="${s:i:1}"
@@ -779,7 +779,7 @@ larp_url_encode_path() {
 # Nix copies the whole directory of a `path:` flake into the store, one copy
 # per state of the tree: target/, .git and anything untracked, so each change
 # leaves a new copy behind. So the dev shell is evaluated from a copy of
-# LARP_NIX_FLAKE_FILES alone, in <cache dir>/nix-flake/<hash of those files>.
+# SUNPORT_NIX_FLAKE_FILES alone, in <cache dir>/nix-flake/<hash of those files>.
 #
 # A copy is filled in a staging.* directory beside it and renamed into place,
 # and the scripts do not write to it again, so those started together or from
@@ -788,11 +788,11 @@ larp_url_encode_path() {
 # resolves goes into the copy, not the checkout. Copies of earlier flakes, and
 # the staging.* directory of a run killed while filling one, are left behind
 # (about 2 KiB each).
-larp_reexec_in_nix() {
+sunport_reexec_in_nix() {
   local repo_root="$1"
   local script_path="$2"
   shift 2
-  if [[ "${LARP_NO_NIX_AUTO:-0}" == "1" || "${LARP_IN_NIX_SHELL:-0}" == "1" ]]; then
+  if [[ "${SUNPORT_NO_NIX_AUTO:-0}" == "1" || "${SUNPORT_IN_NIX_SHELL:-0}" == "1" ]]; then
     return 1
   fi
   if ! command -v nix >/dev/null 2>&1; then
@@ -805,7 +805,7 @@ larp_reexec_in_nix() {
 
   local base sums key flake_dir staging file
   local -a files=()
-  for file in "${LARP_NIX_FLAKE_FILES[@]}"; do
+  for file in "${SUNPORT_NIX_FLAKE_FILES[@]}"; do
     if [[ -f "$repo_root/$file" ]]; then
       files+=("$file")
     fi
@@ -818,7 +818,7 @@ larp_reexec_in_nix() {
   key="${key:0:16}"
   [[ "${#key}" -eq 16 ]] || return 1
 
-  base="$(larp_cache_dir "$repo_root")/nix-flake" || return 1
+  base="$(sunport_cache_dir "$repo_root")/nix-flake" || return 1
   mkdir -p "$base" || return 1
   # Nix refuses a flake directory that is a symlink.
   base="$(cd "$base" && pwd -P)" || return 1
@@ -836,15 +836,15 @@ larp_reexec_in_nix() {
     [[ -d "$flake_dir" ]] || return 1
   fi
 
-  export LARP_IN_NIX_SHELL=1
-  exec nix develop "path:$(larp_url_encode_path "$flake_dir")" -c "$script_path" "$@"
+  export SUNPORT_IN_NIX_SHELL=1
+  exec nix develop "path:$(sunport_url_encode_path "$flake_dir")" -c "$script_path" "$@"
 }
 
 # Keeping the screen awake while the game runs. The game reads gamepads
 # through Wine, which the display server does not count as user activity, and
 # Wine's power-request calls (SetThreadExecutionState, PowerSetRequest) are
 # stubs, so nothing else stops the screensaver or DPMS from blanking the
-# screen mid-game. LARP_LINUX_INHIBIT_IDLE=0 turns this off.
+# screen mid-game. SUNPORT_LINUX_INHIBIT_IDLE=0 turns this off.
 #
 # Two mechanisms, each one a no-op where it does not apply:
 #   * GNOME, KDE and COSMIC sessions (Wayland or X11): a session-bus
@@ -862,21 +862,21 @@ larp_reexec_in_nix() {
 #     $XDG_RUNTIME_DIR, one file per display, so the next launch on that
 #     display restores them after a SIGKILL, whether or not it changes them
 #     again.
-LARP_IDLE_HOLDER_PID=""
-LARP_IDLE_XSET_TIMEOUT=""
-LARP_IDLE_XSET_CYCLE=""
-LARP_IDLE_XSET_DPMS=0
-LARP_IDLE_XSET_SAVED=""
+SUNPORT_IDLE_HOLDER_PID=""
+SUNPORT_IDLE_XSET_TIMEOUT=""
+SUNPORT_IDLE_XSET_CYCLE=""
+SUNPORT_IDLE_XSET_DPMS=0
+SUNPORT_IDLE_XSET_SAVED=""
 
-larp_inhibit_idle_enabled() {
-  local value="${LARP_LINUX_INHIBIT_IDLE:-1}"
+sunport_inhibit_idle_enabled() {
+  local value="${SUNPORT_LINUX_INHIBIT_IDLE:-1}"
   value="${value,,}"
   [[ "$value" != "0" && "$value" != "off" && "$value" != "false" && "$value" != "no" ]]
 }
 
 # Prints "<screensaver timeout> <cycle> <dpms: on|off|none>" from `xset q`;
 # fails when the X server does not answer.
-larp_xset_idle_state() {
+sunport_xset_idle_state() {
   local line timeout="" cycle="" dpms="none"
   while IFS= read -r line; do
     if [[ "$line" =~ timeout:[[:space:]]*([0-9]+)[[:space:]]+cycle:[[:space:]]*([0-9]+) ]]; then
@@ -892,20 +892,20 @@ larp_xset_idle_state() {
   printf '%s %s %s\n' "$timeout" "$cycle" "$dpms"
 }
 
-# Succeeds while the inhibitor started by larp_inhibit_idle_start is still a
+# Succeeds while the inhibitor started by sunport_inhibit_idle_start is still a
 # running child of this shell; a PID that has exited may belong to another
 # process by now.
-larp_idle_holder_running() {
-  [[ -n "$LARP_IDLE_HOLDER_PID" ]] || return 1
+sunport_idle_holder_running() {
+  [[ -n "$SUNPORT_IDLE_HOLDER_PID" ]] || return 1
   local running
   running=" $(jobs -pr) "
   running="${running//$'\n'/ }"
-  [[ "$running" == *" $LARP_IDLE_HOLDER_PID "* ]]
+  [[ "$running" == *" $SUNPORT_IDLE_HOLDER_PID "* ]]
 }
 
 # Succeeds when the X server's screensaver and DPMS are the ones that blank
 # this screen and xset is there to change them.
-larp_xset_applies() {
+sunport_xset_applies() {
   local desktop=":${XDG_CURRENT_DESKTOP:-}:"
   desktop="${desktop^^}"
   [[ -n "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" && "${XDG_SESSION_TYPE:-x11}" != "wayland" ]] \
@@ -915,14 +915,14 @@ larp_xset_applies() {
 
 # Prints the file that holds the settings to put back on this display; fails
 # without $XDG_RUNTIME_DIR or $DISPLAY.
-larp_xset_saved_file() {
+sunport_xset_saved_file() {
   [[ -n "${XDG_RUNTIME_DIR:-}" && -n "${DISPLAY:-}" ]] || return 1
-  printf '%s/larp-xset-idle-%s\n' "$XDG_RUNTIME_DIR" "${DISPLAY//[^A-Za-z0-9._-]/_}"
+  printf '%s/sunport-xset-idle-%s\n' "$XDG_RUNTIME_DIR" "${DISPLAY//[^A-Za-z0-9._-]/_}"
 }
 
 # Prints the start time of process <pid> (field 22 of /proc/<pid>/stat, in
 # clock ticks since boot); fails without /proc or that process.
-larp_proc_start_time() {
+sunport_proc_start_time() {
   local stat
   local -a fields
   { read -r stat < "/proc/$1/stat"; } 2>/dev/null || return 1
@@ -936,14 +936,14 @@ larp_proc_start_time() {
 # "<pid> <start time or -> <display> <timeout or -> <cycle or ->
 # <dpms: 1 if switched off>". Fails while that launcher is still running; the
 # settings are its to restore.
-larp_xset_restore_saved() {
+sunport_xset_restore_saved() {
   local file="$1" pid="" start="" display="" timeout="" cycle="" dpms="" now
   [[ -f "$file" ]] || return 0
   read -r pid start display timeout cycle dpms < "$file" || true
   if [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
     # Another process may have the dead launcher's PID by now; the start time
     # tells them apart. Without /proc, the PID alone has to do.
-    now="$(larp_proc_start_time "$pid")" || now="-"
+    now="$(sunport_proc_start_time "$pid")" || now="-"
     [[ "$start" != "-" && "$now" != "-" && "$start" != "$now" ]] || return 1
   fi
   if [[ "$display" == "$DISPLAY" ]]; then
@@ -956,44 +956,44 @@ larp_xset_restore_saved() {
 
 # Switches the X server's screensaver and DPMS off, recording the old settings
 # in <saved file> (none if empty).
-larp_xset_idle_start() {
+sunport_xset_idle_start() {
   local saved="$1" state timeout cycle dpms start
-  state="$(larp_xset_idle_state)" || return 0
+  state="$(sunport_xset_idle_state)" || return 0
   read -r timeout cycle dpms <<< "$state"
 
   # What will be changed is recorded first, so that a signal arriving while
   # xset runs still finds it to put back.
-  [[ "$timeout" -eq 0 ]] || { LARP_IDLE_XSET_TIMEOUT="$timeout"; LARP_IDLE_XSET_CYCLE="$cycle"; }
-  [[ "$dpms" != "on" ]] || LARP_IDLE_XSET_DPMS=1
-  [[ -n "$LARP_IDLE_XSET_TIMEOUT" || "$LARP_IDLE_XSET_DPMS" -eq 1 ]] || return 0
-  start="$(larp_proc_start_time "$$")" || start="-"
+  [[ "$timeout" -eq 0 ]] || { SUNPORT_IDLE_XSET_TIMEOUT="$timeout"; SUNPORT_IDLE_XSET_CYCLE="$cycle"; }
+  [[ "$dpms" != "on" ]] || SUNPORT_IDLE_XSET_DPMS=1
+  [[ -n "$SUNPORT_IDLE_XSET_TIMEOUT" || "$SUNPORT_IDLE_XSET_DPMS" -eq 1 ]] || return 0
+  start="$(sunport_proc_start_time "$$")" || start="-"
   if [[ -n "$saved" ]] && printf '%s %s %s %s %s %s\n' "$$" "$start" "$DISPLAY" \
-    "${LARP_IDLE_XSET_TIMEOUT:--}" "${LARP_IDLE_XSET_CYCLE:--}" "$LARP_IDLE_XSET_DPMS" \
+    "${SUNPORT_IDLE_XSET_TIMEOUT:--}" "${SUNPORT_IDLE_XSET_CYCLE:--}" "$SUNPORT_IDLE_XSET_DPMS" \
     > "$saved" 2>/dev/null; then
-    LARP_IDLE_XSET_SAVED="$saved"
+    SUNPORT_IDLE_XSET_SAVED="$saved"
   fi
 
-  if [[ -n "$LARP_IDLE_XSET_TIMEOUT" ]] && ! xset s off 2>/dev/null; then
-    LARP_IDLE_XSET_TIMEOUT=""
+  if [[ -n "$SUNPORT_IDLE_XSET_TIMEOUT" ]] && ! xset s off 2>/dev/null; then
+    SUNPORT_IDLE_XSET_TIMEOUT=""
   fi
-  if [[ "$LARP_IDLE_XSET_DPMS" -eq 1 ]] && ! xset -dpms 2>/dev/null; then
-    LARP_IDLE_XSET_DPMS=0
+  if [[ "$SUNPORT_IDLE_XSET_DPMS" -eq 1 ]] && ! xset -dpms 2>/dev/null; then
+    SUNPORT_IDLE_XSET_DPMS=0
   fi
-  if [[ -n "$LARP_IDLE_XSET_TIMEOUT" || "$LARP_IDLE_XSET_DPMS" -eq 1 ]]; then
+  if [[ -n "$SUNPORT_IDLE_XSET_TIMEOUT" || "$SUNPORT_IDLE_XSET_DPMS" -eq 1 ]]; then
     printf 'info: keeping the screen awake while the game runs (xset; restored on exit).\n' >&2
   fi
 }
 
-# Call as `larp_inhibit_idle_start || true`: a failure here (a closed standard
+# Call as `sunport_inhibit_idle_start || true`: a failure here (a closed standard
 # error, say) must not stop the game from starting.
-larp_inhibit_idle_start() {
+sunport_inhibit_idle_start() {
   # Settings a killed launcher left changed are put back first, also when
   # this launch will not change them (turned off, or an inhibitor is held).
   local saved="" saved_owned=0
-  if saved="$(larp_xset_saved_file)"; then
-    larp_xset_restore_saved "$saved" || saved_owned=1
+  if saved="$(sunport_xset_saved_file)"; then
+    sunport_xset_restore_saved "$saved" || saved_owned=1
   fi
-  larp_inhibit_idle_enabled || return 0
+  sunport_inhibit_idle_enabled || return 0
 
   local desktop=":${XDG_CURRENT_DESKTOP:-}:" tool="" missing=""
   desktop="${desktop^^}"
@@ -1001,7 +1001,7 @@ larp_inhibit_idle_start() {
   case "$desktop" in
     *:GNOME:*)
       tool="gnome-session-inhibit"
-      inhibitor=(gnome-session-inhibit --inhibit idle --reason "larp is running")
+      inhibitor=(gnome-session-inhibit --inhibit idle --reason "sunport is running")
       ;;
     *:KDE:*)
       tool="kde-inhibit"
@@ -1011,7 +1011,7 @@ larp_inhibit_idle_start() {
       # No common tool holds an org.freedesktop.ScreenSaver inhibitor, the
       # only kind cosmic-idle reads; a small PyGObject helper does.
       tool="screensaver-inhibit.py"
-      inhibitor=(python3 "$(larp_repo_root)/linux/screensaver-inhibit.py" "larp is running")
+      inhibitor=(python3 "$(sunport_repo_root)/linux/screensaver-inhibit.py" "sunport is running")
       ;;
   esac
   if [[ "$tool" == "screensaver-inhibit.py" ]]; then
@@ -1023,13 +1023,13 @@ larp_inhibit_idle_start() {
     # shellcheck disable=SC2016 # expanded by the inner bash
     "${inhibitor[@]}" bash -c 'while kill -0 "$1" 2>/dev/null; do sleep 1; done' _ "$$" \
       >/dev/null 2>&1 &
-    LARP_IDLE_HOLDER_PID=$!
+    SUNPORT_IDLE_HOLDER_PID=$!
     # Without a session bus the tool fails at once.
     sleep 0.5
-    if larp_idle_holder_running; then
+    if sunport_idle_holder_running; then
       printf 'info: keeping the screen awake while the game runs (%s).\n' "$tool" >&2
     else
-      LARP_IDLE_HOLDER_PID=""
+      SUNPORT_IDLE_HOLDER_PID=""
       printf 'info: %s exited at once, so it is not keeping the screen awake.\n' "$tool" >&2
     fi
   elif [[ -n "$tool" ]]; then
@@ -1038,31 +1038,31 @@ larp_inhibit_idle_start() {
 
   # A desktop that holds an inhibitor manages the X server's settings itself;
   # a launcher still running on this display has already changed them.
-  if [[ -z "$LARP_IDLE_HOLDER_PID" && "$saved_owned" -eq 0 ]] && larp_xset_applies; then
-    larp_xset_idle_start "$saved"
+  if [[ -z "$SUNPORT_IDLE_HOLDER_PID" && "$saved_owned" -eq 0 ]] && sunport_xset_applies; then
+    sunport_xset_idle_start "$saved"
   fi
   return 0
 }
 
-# Undoes larp_inhibit_idle_start; safe to call more than once.
-larp_inhibit_idle_stop() {
-  if larp_idle_holder_running; then
+# Undoes sunport_inhibit_idle_start; safe to call more than once.
+sunport_inhibit_idle_stop() {
+  if sunport_idle_holder_running; then
     # Not waited for: an inhibitor that ignored SIGTERM must not keep the
     # launcher from exiting; its watchdog ends within a second of that.
-    kill "$LARP_IDLE_HOLDER_PID" 2>/dev/null || true
+    kill "$SUNPORT_IDLE_HOLDER_PID" 2>/dev/null || true
   fi
-  LARP_IDLE_HOLDER_PID=""
-  if [[ -n "$LARP_IDLE_XSET_TIMEOUT" ]]; then
-    xset s "$LARP_IDLE_XSET_TIMEOUT" "$LARP_IDLE_XSET_CYCLE" 2>/dev/null || true
-    LARP_IDLE_XSET_TIMEOUT=""
+  SUNPORT_IDLE_HOLDER_PID=""
+  if [[ -n "$SUNPORT_IDLE_XSET_TIMEOUT" ]]; then
+    xset s "$SUNPORT_IDLE_XSET_TIMEOUT" "$SUNPORT_IDLE_XSET_CYCLE" 2>/dev/null || true
+    SUNPORT_IDLE_XSET_TIMEOUT=""
   fi
-  if [[ "$LARP_IDLE_XSET_DPMS" -eq 1 ]]; then
+  if [[ "$SUNPORT_IDLE_XSET_DPMS" -eq 1 ]]; then
     xset +dpms 2>/dev/null || true
-    LARP_IDLE_XSET_DPMS=0
+    SUNPORT_IDLE_XSET_DPMS=0
   fi
-  if [[ -n "$LARP_IDLE_XSET_SAVED" ]]; then
-    rm -f "$LARP_IDLE_XSET_SAVED"
-    LARP_IDLE_XSET_SAVED=""
+  if [[ -n "$SUNPORT_IDLE_XSET_SAVED" ]]; then
+    rm -f "$SUNPORT_IDLE_XSET_SAVED"
+    SUNPORT_IDLE_XSET_SAVED=""
   fi
   return 0
 }

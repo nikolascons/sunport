@@ -49,16 +49,16 @@ if [[ $1 == clone ]]; then
     shift
   done
   # Each failed clone leaves partial output. The next clone must start clean.
-  if [[ -e larp ]]; then
+  if [[ -e sunport ]]; then
     echo 'unexpected partial clone' >> "$CALLS"
     exit 2
   fi
-  mkdir larp
+  mkdir sunport
   case "$MODE" in
     late)
       if [[ $cap == 240 ]]; then
         advance 120
-        touch larp/ready
+        touch sunport/ready
         exit 0
       fi
       advance 1
@@ -143,7 +143,7 @@ echo 'PASS: four quick-refusal passes run within the shared deadline'
 # A real clone that only succeeds on the final pass gets the full 240-second cap.
 run_phase late
 test "$status" -eq 0
-test -f "$scratch/run-late/larp/ready"
+test -f "$scratch/run-late/sunport/ready"
 test "$(grep -c '^rad clone ' "$CALLS")" -eq 16
 test "$(grep -c '^rad node start' "$CALLS")" -eq 4
 grep -q '^timeout --kill-after=1s 240s rad clone ' "$CALLS"

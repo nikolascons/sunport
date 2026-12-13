@@ -17,25 +17,25 @@ Accepted: both sites use `size_of::<Slot>()`.
 Rejected: the literal `64` written in both, kept equal by hand.
 
 The on/off switches are the worked example. A reader that treats presence as
-"on" turns a switch on for `LARP_D3D12_DEBUG=0` (`=0` is still "set"), and
-cmd's `set LARP_X=0 && ...` stores `"0 "`, which breaks an exact comparison.
+"on" turns a switch on for `SUNPORT_D3D12_DEBUG=0` (`=0` is still "set"), and
+cmd's `set SUNPORT_X=0 && ...` stores `"0 "`, which breaks an exact comparison.
 
 Accepted:
 
 ```rust
-// One reading for every switch (crates/larp-core/src/switch.rs):
+// One reading for every switch (crates/sunport-core/src/switch.rs):
 // 1/on/true/yes on; 0/off/false/no/empty off; case and spaces ignored;
 // anything else on, with a warning.
-let dred = larp_core::switch::on("LARP_D3D12_DRED");
-let named = larp_core::switch::on("LARP_NAME_OBJECTS");
+let dred = sunport_core::switch::on("SUNPORT_D3D12_DRED");
+let named = sunport_core::switch::on("SUNPORT_NAME_OBJECTS");
 ```
 
 Rejected:
 
 ```rust
 // Presence is the switch: =0 turns it on, and every reader decides alone.
-let dred = std::env::var_os("LARP_D3D12_DRED").is_some();
-let named = std::env::var("LARP_NAME_OBJECTS").as_deref() == Ok("1");
+let dred = std::env::var_os("SUNPORT_D3D12_DRED").is_some();
+let named = std::env::var("SUNPORT_NAME_OBJECTS").as_deref() == Ok("1");
 ```
 
 A switch of another shape (default-on, opt-in only on an exact word, a
@@ -139,7 +139,7 @@ Rejected: writing a blob while iterating a `HashMap`.
 
 A workaround for one vendor or for Wine is gated (`CONTRIBUTING.md` Rule 2);
 a change that is correct and no slower everywhere ships everywhere. A gate
-tests the property that causes the problem, read where larp can read it:
+tests the property that causes the problem, read where sunport can read it:
 `on_wine()` and `is_amd()` are for problems caused by Wine or by the vendor
 itself.
 
@@ -162,7 +162,7 @@ Rejected: a new error enum for that one function.
 
 ## New switches
 
-A new `LARP_*` variable or `options.ini` switch needs a stated plan to make it
+A new `SUNPORT_*` variable or `options.ini` switch needs a stated plan to make it
 the default or remove it (AGENTS.md, "Env-var sprawl"). The PR names the event
 that triggers that step.
 

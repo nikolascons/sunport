@@ -1,10 +1,10 @@
 @echo off
 setlocal
-title Larp - Optional: exclude the pipeline cache from Windows Defender (Run as Administrator)
-set "LARP_ROOT=%~dp0"
-if "%LARP_ROOT:~-1%"=="\" set "LARP_ROOT=%LARP_ROOT:~0,-1%"
-set "PIPELINES=%LARP_ROOT%\cache\pipelines"
-if not "%LARP_PIPELINE_CACHE_DIR%"=="" set "PIPELINES=%LARP_PIPELINE_CACHE_DIR%"
+title Sunport - Optional: exclude the pipeline cache from Windows Defender (Run as Administrator)
+set "SUNPORT_ROOT=%~dp0"
+if "%SUNPORT_ROOT:~-1%"=="\" set "SUNPORT_ROOT=%SUNPORT_ROOT:~0,-1%"
+set "PIPELINES=%SUNPORT_ROOT%\cache\pipelines"
+if not "%SUNPORT_PIPELINE_CACHE_DIR%"=="" set "PIPELINES=%SUNPORT_PIPELINE_CACHE_DIR%"
 
 net session >nul 2>&1
 if errorlevel 1 (
