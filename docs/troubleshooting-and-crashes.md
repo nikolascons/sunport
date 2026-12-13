@@ -105,7 +105,7 @@ These steps apply when the unhandled exception in `crashes.log` names `amdxc64.d
   1. When a buffer's `getDimensions` size query shared a uniform heap handle with the buffer's loads.
   2. When compiling pixel shader `cad3ecfdcdcf2a7d` (breakable-glass alpha prepass).
 - **Fix:**
-  1. On the [Releases page](https://github.com/nikolascons/sunport/releases), choose the newest **AMD Radeon [Test]** pre-release. Extract its Windows AMD **UPDATE** zip over your existing Sunport installation, or choose **FULL** for a fresh install. See [release channels](releases.md#channels).
+  1. On the [Releases page](https://github.com/sunport-project/sunport/releases), choose the newest **AMD Radeon [Test]** pre-release. Extract its Windows AMD **UPDATE** zip over your existing Sunport installation, or choose **FULL** for a fresh install. See [release channels](releases.md#channels).
   2. **Delete the entire `Sunport\cache` folder** (mandatory — otherwise previously cached DXIL before the translator fix will still be fed to `amdxc64.dll`!).
   3. Launch `series-s.cmd`.
   4. If a specific new shader hash still faults on an experimental AMD driver, you can skip it via `$env:SUNPORT_LEAVE_OUT = '<16-char-hex-hash>'`.
@@ -127,15 +127,15 @@ These steps apply when the unhandled exception in `crashes.log` names `amdxc64.d
 ### E. Command Prompt Opens and Closes Immediately
 - **Cause:** Either `configure.cmd` was never run (`no game-dir.txt`), `game-dir.txt` points to the wrong folder (no `game_scarlett_master.exe`), `options.ini` has an invalid value (`frame_rate` only accepts `30`, `40`, or `60`), or you double-clicked `sunport.exe` directly.
 - **Fix:** Run `configure.cmd` first, check `Sunport\options.ini`, and run `series-s.cmd` from an open Command Prompt window to read any error message printed.
-- If the [v1.2.4 Windows NVIDIA FULL launcher](https://github.com/nikolascons/sunport/releases/tag/v1.2.4) stops with `options.ini: not an option`, check the key against the original `options.ini` from the same ZIP. For `wave_lanes = 32` or `wave_lanes = default`, put `;` at the start of that line in `Sunport\options.ini`, save, and rerun the same Series S or Series X launcher.
-- The [v1.3.0 Windows NVIDIA and AMD FULL launchers](https://github.com/nikolascons/sunport/releases/tag/v1.3.0) warn `skipped, not an option of this version` and continue past an unknown key. If the window still closes, look for the next error in the open Command Prompt. An invalid value for a supported key such as `frame_rate` can still stop the launcher.
+- If the [v1.2.4 Windows NVIDIA FULL launcher](https://github.com/sunport-project/sunport/releases/tag/v1.2.4) stops with `options.ini: not an option`, check the key against the original `options.ini` from the same ZIP. For `wave_lanes = 32` or `wave_lanes = default`, put `;` at the start of that line in `Sunport\options.ini`, save, and rerun the same Series S or Series X launcher.
+- The [v1.3.0 Windows NVIDIA and AMD FULL launchers](https://github.com/sunport-project/sunport/releases/tag/v1.3.0) warn `skipped, not an option of this version` and continue past an unknown key. If the window still closes, look for the next error in the open Command Prompt. An invalid value for a supported key such as `frame_rate` can still stop the launcher.
 - **If the error says `options.ini: not an option: game_dir =`:** remove the `game_dir` line from `options.ini`. The launcher does not accept the game path as an `options.ini` setting; select the folder with `configure.cmd` (which writes `game-dir.txt`). When launching `sunport.exe` directly, the equivalent runtime setting is the `SUNPORT_GAME_DIR` environment variable.
 
 ### F. Title-image read at `+0x56edab` on Windows
 
 Look for an unhandled exception at `sunport-image-b99f876b74d4a77f.dll+0x56edab` reading `0xe`. Windows logs from the RX 6600, RX 9070 XT and GeForce RTX 3060 12 GB share the next two title frames, `+0x258e252` and `+0x1def3d3`. On the RX 9070 XT and RTX 3060, the startup pipeline queue had already drained.
 
-On `v1.2.3-amd.2`, the startup message ending in `(SUNPORT_COMPILER_GUARD=0: not)` means the guard setting is on; on later builds the guard is off unless `SUNPORT_COMPILER_GUARD=1`, and the message ends in `(SUNPORT_COMPILER_GUARD is on)`. It handles near-null access violations in `amdxc64.dll` while a pipeline worker is compiling. For a matching title-image read, attach the output of `bin\sunport.exe zip-logs` to a new [GitHub issue](https://github.com/nikolascons/sunport/issues) with the build commit and the point at which the crash occurred. The cause is still under investigation.
+On `v1.2.3-amd.2`, the startup message ending in `(SUNPORT_COMPILER_GUARD=0: not)` means the guard setting is on; on later builds the guard is off unless `SUNPORT_COMPILER_GUARD=1`, and the message ends in `(SUNPORT_COMPILER_GUARD is on)`. It handles near-null access violations in `amdxc64.dll` while a pipeline worker is compiling. For a matching title-image read, attach the output of `bin\sunport.exe zip-logs` to a new [GitHub issue](https://github.com/sunport-project/sunport/issues) with the build commit and the point at which the crash occurred. The cause is still under investigation.
 
 ---
 
@@ -230,7 +230,7 @@ The title's watchdog ends the run after about 30 seconds without progress. The c
   - Known quirk when stretching a `3840x2160` Series X swapchain via `Alt+Enter` on certain `2560x1440` displays (opening the pause menu temporarily restores it).
   - **Workaround:** Play in the normal window (Windows DWM scales it cleanly without white-out), use a third-party borderless window utility (e.g. Borderless Gaming), or run `series-s.cmd`.
 - **Missing Voices / Audio During Phone Calls:**
-  - **Fixed in [`v2026.12.05-enhanced-v5`](https://github.com/nikolascons/sunport/releases/latest)+** — ported full `DECODE_CONVERT_OPUS` and `CONVERT_PCM` sample-rate conversion (`xapu.dll`) along with XMA2 overlap-buffer carry/resume (`acphal.dll` / `sunport-formats`). Replace `Sunport\bin\sunport.exe` with the latest release.
+  - **Fixed in [`v2026.12.05-enhanced-v5`](https://github.com/sunport-project/sunport/releases/latest)+** — ported full `DECODE_CONVERT_OPUS` and `CONVERT_PCM` sample-rate conversion (`xapu.dll`) along with XMA2 overlap-buffer carry/resume (`acphal.dll` / `sunport-formats`). Replace `Sunport\bin\sunport.exe` with the latest release.
   - *(Note: if the caller icon or subtitles shimmer/flicker while FSR Frame Generation is enabled, try toggling **Frame Generation: Off** in `F10`.)*
 - **Windows Defender Flagging `sunport.exe` / `sunport.zip`:**
   - False positive: `sunport.exe` is an unsigned Rust compatibility layer that maps and patches an Xbox PE executable in memory, which triggers generic heuristic detections. Full GPL-3.0 source is in this repository if you prefer to audit and run `cargo build --release -p sunport` yourself.
@@ -291,7 +291,7 @@ If your issue isn't solved above, bundle your logs with the following steps. The
    ```
    On Linux/Proton, run `./linux/run.sh --zip-logs` from the extracted Linux package root instead. Do not invoke `bin/sunport.exe zip-logs` directly: the wrapper sets the Wine paths and writable Pressure Vessel mounts needed for collection.
 2. Find the generated `sunport-logs-<timestamp>.zip` inside **`Sunport\logs\`**.
-3. Open a new issue at **[github.com/nikolascons/sunport/issues](https://github.com/nikolascons/sunport/issues)** and attach:
+3. Open a new issue at **[github.com/sunport-project/sunport/issues](https://github.com/sunport-project/sunport/issues)** and attach:
    - The `sunport-logs-*.zip` file
    - Your **GPU model + VRAM**, **driver version**, **CPU**, and **RAM** (builds that print the header below already have them in the log)
    - Whether you launched **`series-s.cmd`** or **`series-x.cmd`**

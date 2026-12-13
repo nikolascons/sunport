@@ -50,7 +50,7 @@
 //! come after the ordered ones and move none of them.
 //!
 //! The same idea as Darner's static sampler order (TrustNo1/Darner,
-//! GPL-3.0-or-later) and its Wine version in nikolascons/sunport #1008.
+//! GPL-3.0-or-later) and its Wine version.
 
 use std::sync::{Mutex, OnceLock};
 use std::time::Instant;

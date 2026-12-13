@@ -7,7 +7,7 @@ import subprocess
 import sys
 from collections import defaultdict
 
-DEFAULT_REPO = "nikolascons/sunport"
+DEFAULT_REPO = "sunport-project/sunport"
 
 
 def _run(args, operation, *, data=None):

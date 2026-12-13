@@ -22,7 +22,7 @@ files are `sunport.exe`, the `Sunport\` folder, `settings.ini` and the
 copy of the game. Sunport is not affiliated with or endorsed by the game's
 developer or publisher.
 
-> **Questions and bug reports:** use [GitHub Issues](https://github.com/nikolascons/sunport/issues), with the archive from `sunport.exe zip-logs` attached.
+> **Questions and bug reports:** use [GitHub Issues](https://github.com/sunport-project/sunport/issues), with the archive from `sunport.exe zip-logs` attached.
 
 ---
 
@@ -42,7 +42,7 @@ developer or publisher.
 
 ## 5-Step Quick Start
 
-> **Easiest:** Download the **FULL** zip for your platform: **Windows NVIDIA** users should start with the [**latest Stable release**](https://github.com/nikolascons/sunport/releases/latest); **Windows AMD Radeon** and **Linux/Proton** users should check the [**Releases page**](https://github.com/nikolascons/sunport/releases) for their platform's latest build, including pre-releases. See [release channels](docs/releases.md#channels) before choosing a package. The FULL zip is the complete ready-to-run `Sunport\` folder (`configure.cmd`, `series-s.cmd`, `series-x.cmd`, `bin\sunport.exe`, `bin\dlss\`, `bin\fsr\`, `bin\D3D12\`, `bin\shader-replace\`). This is Sunport's complete package: no CNF base package or files from another fork are needed. Extract it, run `configure.cmd` once (point it at your own game folder), then `series-x.cmd` / `series-s.cmd`. The smaller **UPDATE** zip is only for people who already have a working `Sunport\` folder; use the UPDATE package for the same platform and follow that release's update instructions and shader/pipeline cache notes.
+> **Easiest:** Download the **FULL** zip for your platform: **Windows NVIDIA** users should start with the [**latest Stable release**](https://github.com/sunport-project/sunport/releases/latest); **Windows AMD Radeon** and **Linux/Proton** users should check the [**Releases page**](https://github.com/sunport-project/sunport/releases) for their platform's latest build, including pre-releases. See [release channels](docs/releases.md#channels) before choosing a package. The FULL zip is the complete ready-to-run `Sunport\` folder (`configure.cmd`, `series-s.cmd`, `series-x.cmd`, `bin\sunport.exe`, `bin\dlss\`, `bin\fsr\`, `bin\D3D12\`, `bin\shader-replace\`). This is Sunport's complete package: no CNF base package or files from another fork are needed. Extract it, run `configure.cmd` once (point it at your own game folder), then `series-x.cmd` / `series-s.cmd`. The smaller **UPDATE** zip is only for people who already have a working `Sunport\` folder; use the UPDATE package for the same platform and follow that release's update instructions and shader/pipeline cache notes.
 
 1. **Extract the FULL release zip** for a first install. For an existing installation, follow the [UPDATE steps](docs/releases.md#updating-without-recompiling-shaders).
 2. **Run `configure.cmd`** and select your unpacked game folder (containing `game_scarlett_master.exe` and `.rpf` files).
@@ -66,11 +66,11 @@ developer or publisher.
 | **`exit -1073741819`** (`0xC0000005` on **AMD RX 9060 XT / 9070 / 9070 XT**) | If the fault is in **`amdxc64.dll`** during shader compilation, update to the newest **Windows AMD** package from the **AMD Radeon [Test]** pre-release and clear `Sunport\cache` before relaunching. See [release channels](docs/releases.md#channels). |
 | **`exit -1073740791`** (`WaterTarget: no host copy`) | **Wrong GPU or out of VRAM.** Force `Sunport\bin\sunport.exe` to **High Performance** in Windows Graphics Settings (fixes laptops/iGPUs), launch `series-s.cmd`, and on 8 GB cards leave `stream_budget` unset in `options.ini` and, if you use F10's new look (Menu style = new), Memory → Memory budgets → Streaming budget = default (automatic — see the [setup guide](docs/setup-and-quickstart.md)'s table; a manual value replaces the automatic one and can never raise the title's budget — on cards under 8 GiB a manual lower value may still be needed, below the automatic value for that card). |
 | **`exit -2147483645`** (`+0x3e42541` in `crashes.log` after title screen) | **Missing texture DB file.** Verify `<game_dir>\data\ttdb\graphics\ttdb_graphics.ttpf` (`34,411,776` bytes) exists — incomplete game dumps sometimes omit the `graphics\` subfolder. |
-| **`exit -2147483645`** (`+0x247af2d` at `System Init`, Frame 0) | **Custom output resolution assert.** **Fixed in [v4+](https://github.com/nikolascons/sunport/releases/latest)** (`2560x1440`, `1920x1080`, `1664x936`, `1280x720` now launch cleanly via legacy UI layout + 2 MiB-aligned UI pool sizing). On older builds, delete `resolution = ...` from `settings.ini`. |
+| **`exit -2147483645`** (`+0x247af2d` at `System Init`, Frame 0) | **Custom output resolution assert.** **Fixed in [v4+](https://github.com/sunport-project/sunport/releases/latest)** (`2560x1440`, `1920x1080`, `1664x936`, `1280x720` now launch cleanly via legacy UI layout + 2 MiB-aligned UI pool sizing). On older builds, delete `resolution = ...` from `settings.ini`. |
 | **`Error: no replacement shaders: none of these folders exists`** | You ran `sunport.exe` outside the full Sunport package. Place `sunport.exe` inside **`Sunport\bin\`** next to `shader-replace\`, `dlss\`, and `fsr\`, and launch via `series-s.cmd` / `series-x.cmd`. |
 | **Keyboard / Mouse / Controller doesn't respond at startup** | Wait for the pipeline compilation bar at the top of the screen to finish! For DualSense/controllers, also **close Steam and DS4Windows** so they don't hijack the controller. |
 | **Where is `controls.ini`? / How to transfer Darner saves?** | `controls.ini` is optional — copy [`docs/controls.example.ini`](docs/controls.example.ini) to `Sunport\controls.ini` to customize keys. For saves, copy **both** `saves\` and `storage\` into `Sunport\data\7952987A\` ([guide](docs/setup-and-quickstart.md#4-migrating-game-saves-darner--victory--foxhound--sunport)). |
-| **Missing voice audio on phone calls** | **Fixed in [`v2026.12.05-enhanced-v5`](https://github.com/nikolascons/sunport/releases/latest) and later releases** — ported `DECODE_CONVERT_OPUS` + `CONVERT_PCM` sample-rate conversion (`xapu.dll`) and XMA2 overlap carry/resume (`acphal.dll`). Update `Sunport\bin\sunport.exe` to the latest release. |
+| **Missing voice audio on phone calls** | **Fixed in [`v2026.12.05-enhanced-v5`](https://github.com/sunport-project/sunport/releases/latest) and later releases** — ported `DECODE_CONVERT_OPUS` + `CONVERT_PCM` sample-rate conversion (`xapu.dll`) and XMA2 overlap carry/resume (`acphal.dll`). Update `Sunport\bin\sunport.exe` to the latest release. |
 
 ---
 
@@ -84,7 +84,7 @@ If you hit an issue not covered above, generate a log archive. Before sharing, c
 
 For Linux/Proton, run `./linux/run.sh --zip-logs` from the extracted Linux package root instead. Do not invoke `bin/sunport.exe zip-logs` directly: the wrapper sets the Wine paths and writable Pressure Vessel mounts needed for collection.
 
-Attach the generated `Sunport\logs\sunport-logs-*.zip` along with your GPU, driver version, CPU, RAM, and launcher (`series-s` / `series-x`) in **[GitHub Issues](https://github.com/nikolascons/sunport/issues)**.
+Attach the generated `Sunport\logs\sunport-logs-*.zip` along with your GPU, driver version, CPU, RAM, and launcher (`series-s` / `series-x`) in **[GitHub Issues](https://github.com/sunport-project/sunport/issues)**.
 
 For security issues, do **not** open a public issue with exploit details; see **[SECURITY.md](SECURITY.md)** for the private reporting path and download verification.
 
@@ -92,7 +92,7 @@ For security issues, do **not** open a public issue with exploit details; see **
 
 ## What's Added in Sunport
 
-For current changes and shader/pipeline cache impact, read the [release notes](https://github.com/nikolascons/sunport/releases) for your platform. See the [release guide](docs/releases.md) for channel selection and update instructions.
+For current changes and shader/pipeline cache impact, read the [release notes](https://github.com/sunport-project/sunport/releases) for your platform. See the [release guide](docs/releases.md) for channel selection and update instructions.
 
 ### Core Built-in Features
 - **11-Language UI Localisation (`--lang` / `SUNPORT_LANGUAGE` / `F10` Language Menu):** English, Deutsch, Français, Español, Italiano, Polski, Português (Brasil), Русский, Türkçe, 简体中文, and 繁體中文.

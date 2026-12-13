@@ -1,6 +1,6 @@
 # Setup, Quick Start & Save Migration Guide
 
-> **Important:** This repository (**Sunport**, `github.com/nikolascons/sunport`) contains **only** the open-source `sunport.exe` compatibility layer (`GPL-3.0-or-later`). It contains **no** game files, assets, or proprietary SDK DLLs.
+> **Important:** This repository (**Sunport**, `github.com/sunport-project/sunport`) contains **only** the open-source `sunport.exe` compatibility layer (`GPL-3.0-or-later`). It contains **no** game files, assets, or proprietary SDK DLLs.
 
 ---
 
@@ -14,7 +14,7 @@ To run the game, you need **two things**:
 > **Download a `...-FULL.zip` release package (not "Source code (zip)")!**
 > Running `sunport.exe` outside a `Sunport\bin\` folder without `shader-replace\` will fail immediately with:
 > `Error: no replacement shaders: none of these folders exists: ...\shader-replace`
-> Download the **`...-FULL.zip`** for your channel from [**Releases**](https://github.com/nikolascons/sunport/releases/latest) for a first install. For an existing installation, follow the [UPDATE steps](releases.md#updating-without-recompiling-shaders) to replace the shipped shaders and keep your saves and caches.
+> Download the **`...-FULL.zip`** for your channel from [**Releases**](https://github.com/sunport-project/sunport/releases/latest) for a first install. For an existing installation, follow the [UPDATE steps](releases.md#updating-without-recompiling-shaders) to replace the shipped shaders and keep your saves and caches.
 
 Expected `Sunport\` folder layout:
 ```text
@@ -141,7 +141,7 @@ Sunport does not require an external launcher, but if you want to build and laun
    {
      "id": "sunport",
      "name": "Sunport",
-     "gitUrl": "https://github.com/nikolascons/sunport.git",
+     "gitUrl": "https://github.com/sunport-project/sunport.git",
      "dependencies": [
        { "name": "Git", "wingetId": "Git.Git", "check": "command:git" },
        { "name": "Visual Studio Build Tools (C++)", "wingetId": "Microsoft.VisualStudio.2022.BuildTools", "check": "vsbuildtools" },
@@ -152,7 +152,7 @@ Sunport does not require an external launcher, but if you want to build and laun
      ],
      "exe": "target\\release\\sunport.exe",
      "launchArgs": "run \"{gameExe}\" --execute",
-     "notes": "Sunport build of sunport (github.com/nikolascons/sunport). Not CNF's original sunport or another fork.",
+     "notes": "Sunport build of sunport (github.com/sunport-project/sunport). Not CNF's original sunport or another fork.",
      "recommended": {}
    }
    ```
@@ -208,7 +208,7 @@ On some setups an external unlocker stays at 2x even when a higher multiplier is
 Sunport does not need a launcher. If you prefer a GUI, **[sunport Launcher](https://github.com/jonathansigg/sunport-launcher)** (unofficial community tool, GPL-3.0, Windows; by `@jonathansigg`) sets up and runs this repository's builds:
 
 1. Get `sunport-launcher.exe` from the [launcher's releases page](https://github.com/jonathansigg/sunport-launcher/releases) and check it against the `sunport-launcher.exe.sha256` file published next to it (`Get-FileHash .\sunport-launcher.exe -Algorithm SHA256`). The exe and its `.sha256` file come from the same third-party release, so a match only shows that the download is complete and unaltered relative to that release; it does not independently authenticate the publisher. It is a **third-party, unsigned** binary from a personal account, not published or reviewed by the sunport project, so Windows SmartScreen may warn. It is portable and updates itself from the same releases (each update is checked against its `.sha256` file before it replaces the exe, the same consistency check with the same limit); the source and the release workflow that builds it are public in that repository.
-2. On **Source**, pick a **Release** (checksum-checked) or **Branch** to build `github.com/nikolascons/sunport` locally; missing Git / Rust / MSVC Build Tools can be installed from there via winget. Extra branches (for example from forks) can be merged into the build.
+2. On **Source**, pick a **Release** (checksum-checked) or **Branch** to build `github.com/sunport-project/sunport` locally; missing Git / Rust / MSVC Build Tools can be installed from there via winget. Extra branches (for example from forks) can be merged into the build.
 3. Point it to your game folder, choose **Series X** or **Series S** on **Start**, and press **PLAY**. It runs `sunport.exe run "<game exe>" --execute` like the package's `series-x.cmd` / `series-s.cmd` (with `-skipToIIS` unless you want the intro) and sets `SUNPORT_DLSS_PATH`, `SUNPORT_FSR_PATH`, `SUNPORT_CACHE_DIR` and `SUNPORT_DATA_DIR` from the `Sunport\` folder layout.
 
 According to the launcher project's own documentation, it also edits `settings.ini` and `controls.ini` with sunport's own defaults shown, backs up `data\<title>\saves` **and** `storage` together (zip, a folder, or your own Google Drive; see the save warning in section 4), manages `mods\` and VISE, reads `logs\play.log` for frame-time and pipeline hints, can build a debug zip for bug reports here, and never ships or downloads game files. The sunport project has not audited the launcher and has not independently verified these statements, including the self-update check described in step 1.

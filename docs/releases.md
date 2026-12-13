@@ -1,6 +1,6 @@
 # Releases — which one do I download?
 
-**Sunport** releases are on [GitHub](https://github.com/nikolascons/sunport/releases). Current Sunport builds show `Sunport vX.Y.Z` after the game's title in the window's title bar (Sunport releases before v1.2.4 showed `sunport NN fps` with no version; a build you compile yourself shows `Sunport dev`). Builds of other projects are published by those projects, not here.
+**Sunport** releases are on [GitHub](https://github.com/sunport-project/sunport/releases). Current Sunport builds show `Sunport vX.Y.Z` after the game's title in the window's title bar (Sunport releases before v1.2.4 showed `sunport NN fps` with no version; a build you compile yourself shows `Sunport dev`). Builds of other projects are published by those projects, not here.
 
 ## Channels
 

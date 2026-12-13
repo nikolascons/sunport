@@ -1,4 +1,4 @@
-# AGENTS.md — Contributor & AI Agent Rules for `nikolascons/sunport`
+# AGENTS.md — Contributor & AI Agent Rules for `sunport-project/sunport`
 
 Keep work focused, verified, and lightweight. All AI agents (Claude Code, Codex, Cursor, Copilot, custom harnesses) and contributors must follow these rules before creating issues, opening PRs, or posting reviews.
 
@@ -24,7 +24,7 @@ Keep work focused, verified, and lightweight. All AI agents (Claude Code, Codex,
 - **Shader cache impact:** Classify changes as `Cache: NONE` when they do not touch `crates/sunport-shader/`, `shaders/`, `crates/sunport-gpu/src/shader_cache.rs`, or blob keys; classify changes that touch those areas as `Cache: PARTIAL` / `Cache: FULL`. Do not require assignment to a release milestone: milestones are optional planning metadata and must only be used when maintainers explicitly establish a current release scope. Do not recreate obsolete release milestones merely to satisfy automation or historical guidance. Any new `crates/sunport-shader/src/` module outside `emit/by_hash/*.rs` and `emit/sites/table.rs` must be registered in `sunport_shader::sources()` (`crates/sunport-shader/src/lib.rs`) so stale translations are never silently reused.
 
 ## 2. Issues & Bug Reports (NEVER Create Duplicates)
-- **Mandatory search before filing:** Before running `gh issue create` (or opening a new issue), **always search** open and recently closed issues (`gh issue list -R nikolascons/sunport --state all --search "<keywords>"`).
+- **Mandatory search before filing:** Before running `gh issue create` (or opening a new issue), **always search** open and recently closed issues (`gh issue list -R sunport-project/sunport --state all --search "<keywords>"`).
 - **Append to existing issues instead of opening a new one:** If an open issue matches on repro steps or diagnostic signature (a crash code or GPU symptom alone is a search clue, not a match: `0x887A0006` is both a world-entry crash and a mid-session hang), **post your hardware, build commit, and logs as a comment (`gh issue comment`) on that existing issue** — do NOT open a duplicate.
 - **Required fields for bug reports:** Exact **SUNPORT version/commit**, **cache state (`fresh cache` vs `existing cache` from which prior version)**, GPU + driver, OS/Proton, profile (`series-s` / `series-x`), env vars/mods, and `bin\sunport.exe zip-logs` (plus `SUNPORT_D3D12_DRED=1` for `0x887A0005` / `0x887A0006` GPU hangs).
 - **Diagnostics are the user's to publish:** an agent posts a log, `zip-logs` archive or settings file only with the user's explicit approval to post that specific file to that specific issue or PR; inspecting or redacting it first is necessary but is not that approval (the archive carries settings, and its redaction covers only a few Windows profile-path patterns). Ask for the relevant env vars, not the whole environment.
@@ -32,7 +32,7 @@ Keep work focused, verified, and lightweight. All AI agents (Claude Code, Codex,
 
 ## 3. Opening Pull Requests ("Should This Land?" Gate)
 - **Write for a busy reader:** Lead with what changed and why. Keep the PR summary under about 200 words — evidence, benchmark tables, and long logs go in attachments, not the summary. Don't restate the diff, list routine checks, or repeat earlier comments. In docs, give the answer first; leave out PR numbers, internal file names, and release history unless the reader needs them.
-- **Check existing PRs first:** Search open PRs (`gh pr list -R nikolascons/sunport --search "<keywords>"`) before opening a competing PR; list any overlapping PRs in the description and explain why yours is needed or how it stacks.
+- **Check existing PRs first:** Search open PRs (`gh pr list -R sunport-project/sunport --search "<keywords>"`) before opening a competing PR; list any overlapping PRs in the description and explain why yours is needed or how it stacks.
 - **Map to one Project Goal (`goal:*` label):** Every PR should clearly serve one of the 8 active goals:
   1. `goal:shader-compile-speed` — Faster cold shader translation & pipeline compilation (bit-exact DXIL, zero visual regression)
   2. `goal:pipeline-caching` — Reliable pipeline/blob caching & fewer rebuilds (preserving PSO blob scoping)

@@ -31,7 +31,7 @@ Press `Alt + Enter` in-game to toggle borderless fullscreen. To start that way e
 
 ### 4. I don't see `series-s.cmd`, `series-x.cmd`, or `configure.cmd`!
 - **Windows may be hiding the file extensions.** Look for `configure`, `series-s` and `series-x` in your `Sunport\` folder.
-- **You may have the source code instead of the program.** Download the `...-FULL.zip` from [Releases](https://github.com/nikolascons/sunport/releases), not "Source code (zip)". The `...-UPDATE.zip` is only for updating an existing `Sunport\` folder. See [which release to download](releases.md).
+- **You may have the source code instead of the program.** Download the `...-FULL.zip` from [Releases](https://github.com/sunport-project/sunport/releases), not "Source code (zip)". The `...-UPDATE.zip` is only for updating an existing `Sunport\` folder. See [which release to download](releases.md).
 
 ---
 

@@ -6,7 +6,7 @@ import subprocess
 import sys
 from collections import Counter, defaultdict
 
-REPO = "nikolascons/sunport"
+REPO = "sunport-project/sunport"
 MARKER = "<!-- sunport-related-prs -->"
 HUB_LIMIT = 8
 BIG_PR_FILES = 40
