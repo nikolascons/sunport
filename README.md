@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/sunport-logo.svg" alt="Sunport" width="360"></p>
+
 # Sunport
 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
