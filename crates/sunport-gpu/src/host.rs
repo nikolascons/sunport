@@ -749,7 +749,7 @@ struct GenSpans {
     spans: Spans,
 }
 
-// Adapted from CNF-Larp (72dadfb). Prove that each destination is written
+// Prove that each destination is written
 // in ascending, disjoint spans. Different buffers may be interleaved.
 // Bound the scan's per-item work and keep the existing planner for all
 // other cases, including empty and overflowing spans.

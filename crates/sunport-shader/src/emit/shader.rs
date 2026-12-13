@@ -801,8 +801,7 @@ impl Shader {
         // descriptor indices come from `rawBufferLoad` (VGPR). Scalarizing a
         // non-constant, uniform pixel-shader index ahead of the clamp keeps the
         // handle load scalar and prevents out-of-bounds view-heap page faults.
-        // Limited to pixel shaders so compute shaders keep per-lane values intact
-        // (iceboerg00/larp-amd `5d7f95f`).
+        // Limited to pixel shaders so compute shaders keep per-lane values intact.
         let index = if first_lane
             && self.pixel
             && !nonuniform

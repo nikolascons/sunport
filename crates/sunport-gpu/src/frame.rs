@@ -38,7 +38,7 @@ static FRAME: AtomicU64 = AtomicU64::new(0);
 static LAST_BEGIN: Mutex<Option<Instant>> = Mutex::new(None);
 
 /// `SUNPORT_EVEN_PACING=1`: frames begin at least one interval apart, never
-/// sooner to catch up (see [`wait`]). Off unless set. (Zelbrad/VIda-LARP 6426a77.)
+/// sooner to catch up (see [`wait`]). Off unless set.
 fn even_pacing() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {

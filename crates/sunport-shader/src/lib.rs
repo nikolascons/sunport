@@ -71,8 +71,7 @@ const RECT_SOURCE: &str = include_str!("emit/rect.rs");
 
 /// The translator's core sources, by which translations kept on disk tell
 /// whether this translator made them (`sunport-gpu` `shader_cache`): a
-/// rebuild that changed no file here keeps them (the fork larp-amd,
-/// 4436f8f1).
+/// rebuild that changed no file here keeps them.
 ///
 /// Excluded here (all verified in `tests/sources.rs`):
 /// - Data files of rules by hash (`emit/by_hash/*.rs`, `emit/sites/table.rs`):

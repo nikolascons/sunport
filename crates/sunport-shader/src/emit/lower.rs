@@ -5683,8 +5683,8 @@ pub fn bvh_fences_enabled() -> bool {
 /// passing a non-scalar VGPR into `createHandleFromHeap(..., nonuniform=false)`
 /// in pixel shaders (such as `d36148c34da53e8c` / `35dff73759428365`) can
 /// miscompile into an out-of-bounds view-heap address and remove the device
-/// (`0x887A0006`). Limited to pixel shaders (ported from iceboerg00/larp-amd
-/// `5d7f95f`) so compute shaders keep per-lane indices intact.
+/// (`0x887A0006`). Limited to pixel shaders
+/// so compute shaders keep per-lane indices intact.
 pub fn heap_first_lane_enabled() -> bool {
     // Read once: this runs for every heap handle lowered. The host's vendor
     // stays live, as the device is made after the first translations.
@@ -6312,8 +6312,7 @@ impl<'a> Lower<'a> {
         // The console runs a group on one CU (shared vector cache); an AMD RDNA host runs it
         // on a WGP (two CUs with separate caches), where a read after the barrier can observe
         // stale bytes rewritten by the other CU (tearing NPC mouths in `0aa7934094794dbf`,
-        // #1119). On for AMD hosts; `SUNPORT_COHERENT_VIEWS=0`/`1` forces it. (Ported from
-        // blueoutpost/CNF-Larp-linux-amd.)
+        // #1119). On for AMD hosts; `SUNPORT_COHERENT_VIEWS=0`/`1` forces it.
         if matches!(x.native.stage, HwStage::Cs)
             && writes_uavs
             && insts().any(|i| i.name() == "s_barrier")
