@@ -212,153 +212,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
-name = "sunport"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "blake3",
- "clap",
- "iced-x86",
- "sunport-core",
- "sunport-game",
- "sunport-gpu",
- "sunport-hle",
- "sunport-loader",
- "sunport-pe",
- "sunport-shader",
- "sunport-tracy",
- "memchr",
- "mimalloc",
- "tracing",
- "walkdir",
- "windows-sys",
-]
-
-[[package]]
-name = "sunport-core"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "thiserror",
- "tracing",
- "tracing-subscriber",
- "windows-sys",
-]
-
-[[package]]
-name = "sunport-formats"
-version = "0.1.0"
-dependencies = [
- "fast-bcpack",
-]
-
-[[package]]
-name = "sunport-game"
-version = "0.1.0"
-dependencies = [
- "sunport-core",
- "sunport-formats",
- "sunport-loader",
- "memchr",
- "thiserror",
- "tracing",
- "windows-sys",
- "zlib-rs",
-]
-
-[[package]]
-name = "sunport-gpu"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "blake3",
- "cc",
- "sunport-core",
- "sunport-formats",
- "sunport-pipeline",
- "sunport-shader",
- "sunport-tracy",
- "tracing",
- "windows",
- "windows-sys",
- "zlib-rs",
-]
-
-[[package]]
-name = "sunport-hle"
-version = "0.1.0"
-dependencies = [
- "blake3",
- "sunport-core",
- "sunport-formats",
- "sunport-game",
- "sunport-gpu",
- "sunport-loader",
- "sunport-pe",
- "sunport-tracy",
- "opus-pure",
- "tracing",
- "windows",
- "windows-sys",
- "zlib-rs",
-]
-
-[[package]]
-name = "sunport-loader"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "blake3",
- "iced-x86",
- "sunport-core",
- "sunport-pe",
- "thiserror",
- "tracing",
- "windows-sys",
-]
-
-[[package]]
-name = "sunport-pe"
-version = "0.1.0"
-dependencies = [
- "object",
- "thiserror",
-]
-
-[[package]]
-name = "sunport-pipeline"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "blake3",
- "sunport-core",
- "sunport-tracy",
- "tracing",
-]
-
-[[package]]
-name = "sunport-shader"
-version = "0.1.0"
-dependencies = [
- "blake3",
- "sunport-core",
- "sunport-tracy",
- "thiserror",
- "windows",
- "windows-sys",
- "zlib-rs",
-]
-
-[[package]]
-name = "sunport-tracy"
-version = "0.1.0"
-dependencies = [
- "tracy-client",
- "tracy-client-sys",
- "windows-sys",
-]
-
-[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -546,6 +399,153 @@ name = "strsim"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
+
+[[package]]
+name = "sunport"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "blake3",
+ "clap",
+ "iced-x86",
+ "memchr",
+ "mimalloc",
+ "sunport-core",
+ "sunport-game",
+ "sunport-gpu",
+ "sunport-hle",
+ "sunport-loader",
+ "sunport-pe",
+ "sunport-shader",
+ "sunport-tracy",
+ "tracing",
+ "walkdir",
+ "windows-sys",
+]
+
+[[package]]
+name = "sunport-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "thiserror",
+ "tracing",
+ "tracing-subscriber",
+ "windows-sys",
+]
+
+[[package]]
+name = "sunport-formats"
+version = "0.1.0"
+dependencies = [
+ "fast-bcpack",
+]
+
+[[package]]
+name = "sunport-game"
+version = "0.1.0"
+dependencies = [
+ "memchr",
+ "sunport-core",
+ "sunport-formats",
+ "sunport-loader",
+ "thiserror",
+ "tracing",
+ "windows-sys",
+ "zlib-rs",
+]
+
+[[package]]
+name = "sunport-gpu"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "blake3",
+ "cc",
+ "sunport-core",
+ "sunport-formats",
+ "sunport-pipeline",
+ "sunport-shader",
+ "sunport-tracy",
+ "tracing",
+ "windows",
+ "windows-sys",
+ "zlib-rs",
+]
+
+[[package]]
+name = "sunport-hle"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "opus-pure",
+ "sunport-core",
+ "sunport-formats",
+ "sunport-game",
+ "sunport-gpu",
+ "sunport-loader",
+ "sunport-pe",
+ "sunport-tracy",
+ "tracing",
+ "windows",
+ "windows-sys",
+ "zlib-rs",
+]
+
+[[package]]
+name = "sunport-loader"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "blake3",
+ "iced-x86",
+ "sunport-core",
+ "sunport-pe",
+ "thiserror",
+ "tracing",
+ "windows-sys",
+]
+
+[[package]]
+name = "sunport-pe"
+version = "0.1.0"
+dependencies = [
+ "object",
+ "thiserror",
+]
+
+[[package]]
+name = "sunport-pipeline"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "blake3",
+ "sunport-core",
+ "sunport-tracy",
+ "tracing",
+]
+
+[[package]]
+name = "sunport-shader"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "sunport-core",
+ "sunport-tracy",
+ "thiserror",
+ "windows",
+ "windows-sys",
+ "zlib-rs",
+]
+
+[[package]]
+name = "sunport-tracy"
+version = "0.1.0"
+dependencies = [
+ "tracy-client",
+ "tracy-client-sys",
+ "windows-sys",
+]
 
 [[package]]
 name = "syn"
