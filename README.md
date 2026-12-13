@@ -1,8 +1,25 @@
-# LarpCity (`larp`)
+# Sunport
 
-[![CI](https://github.com/larpcity/larp/actions/workflows/ci.yml/badge.svg)](https://github.com/larpcity/larp/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/github/v/release/larpcity/larp?label=latest%20stable)](https://github.com/larpcity/larp/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+
+**Sunport** is a modified version of [LarpCity](https://github.com/larpcity/larp),
+a compatibility layer that runs an Xbox Series title natively on PC from files
+the user supplies. Sunport is a separate project: it is not LarpCity and is not
+endorsed by the LarpCity maintainers. See [CREDITS.md](CREDITS.md) for where the
+code comes from, and [LICENSE](LICENSE) (GPL-3.0-or-later), which still applies
+to all of it.
+
+**This repository contains no game files, code or assets.** You need your own
+legally obtained copy of the game. Sunport is not affiliated with or endorsed by
+the game's developer or publisher.
+
+---
+
+## Upstream documentation (LarpCity)
+
+The rest of this README is LarpCity's, kept as it was when Sunport started. It
+still describes how the code works; names such as `larp.exe`, `Larp\` and
+`LARP_*` have not been changed yet.
 
 **LarpCity** is a modified version of VIctory, a
 compatibility layer that runs an Xbox Series title natively on Windows from
