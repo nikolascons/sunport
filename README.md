@@ -93,7 +93,7 @@ If you hit an issue not covered above, generate a log archive. Before sharing, c
 
 For Linux/Proton, run `./linux/run.sh --zip-logs` from the extracted Linux package root instead. Do not invoke `bin/sunport.exe zip-logs` directly: the wrapper sets the Wine paths and writable Pressure Vessel mounts needed for collection.
 
-Attach the generated `Sunport\logs\sunport-logs-*.zip` along with your GPU, driver version, CPU, RAM, and launcher (`series-s` / `series-x`) in **[GitHub Issues](https://github.com/nikolascons/sunport/issues)** or our **[Fluxer Community Channel](https://fluxer.gg/AIsq2bg7)**.
+Attach the generated `Sunport\logs\sunport-logs-*.zip` along with your GPU, driver version, CPU, RAM, and launcher (`series-s` / `series-x`) in **[GitHub Issues](https://github.com/nikolascons/sunport/issues)**.
 
 For security issues, do **not** open a public issue with exploit details; see **[SECURITY.md](SECURITY.md)** for the private reporting path and download verification.
 

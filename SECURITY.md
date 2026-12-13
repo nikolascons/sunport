@@ -14,7 +14,7 @@ or a binary attachment.**
 
 Private vulnerability reporting is enabled for this repository. Submit a report
 using GitHub's **Report a vulnerability** control on the
-[Security advisories page](https://github.com/larpcity/larp/security/advisories).
+[Security advisories page](https://github.com/nikolascons/sunport/security/advisories).
 Reports submitted through this private form are not public Issues or Discussions.
 
 If the reporting control is unavailable, contact a repository maintainer through

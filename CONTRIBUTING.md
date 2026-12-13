@@ -25,12 +25,5 @@ On Windows, verify with both the GNU and MSVC 1.100 toolchains. Run MSVC tests f
 
 If a change touches GPU cache paths, also run `cargo test -p sunport-gpu legacy_windows_blobs_are_ignored_and_incomplete_identity_reuses_only_memory` to preserve the adapter, driver, and PIX scoping required by PR #376.
 
-## Becoming a Triage or Subsystem Maintainer
-Active contributors with a track record of clean, well-tested PRs or accurate log triage may be invited to:
-1. **Triage role:** label issues, request missing `zip-logs`, close verified duplicates.
-2. **Subsystem Reviewer / Maintainer:** review PRs in your area of expertise (GPU/D3D12, Shaders, AMD, Linux/Proton, Audio, Input). All merges to `main` and `amd-test` require green CI and PR review; release tags (`v*`) remain repository-admin only.
-
-### Maintainer Triage Queues
-- **New issues to triage:** `is:issue is:open label:triage`
-- **Safe zero-recompile PRs to review first:** `is:pr is:open label:cache:none -label:size:XL`
-- **Verified & ready for final merge:** `is:pr is:open label:reviewed-ready`
+## Maintainers
+Sunport is maintained by its owner (see `.github/CODEOWNERS`). Every merge to `main` needs green CI and the owner's review; release tags (`v*`) are made by the owner only. Contributors with a record of clean, well-tested PRs or accurate log triage may be invited to help review.
