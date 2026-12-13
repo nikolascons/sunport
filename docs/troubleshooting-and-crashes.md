@@ -305,7 +305,7 @@ The `.bat` launchers from `docs/launchers` run `zip-logs` by themselves when the
 Each run starts its log with which sunport it is and what it runs on, so a report can be read without asking:
 
 ```
-sunport           build v1.3.0-amd (AMD build), commit 0123456789ab
+sunport        build v1.3.0-amd (AMD build), commit 0123456789ab
 exe            sunport.exe 41234432 bytes, SHA-256 <64 hex digits>
 os             Windows 10.0 build 26100
 cpu            AMD Ryzen 7 7800X3D 8-Core Processor, 16 logical processors

@@ -164,7 +164,7 @@ fn has_address(text: &str) -> bool {
 }
 
 const SYSTEM_FIELDS: [(&str, &str); 6] = [
-    ("sunport           ", "Build"),
+    ("sunport        ", "Build"),
     ("os             ", "Runtime"),
     ("console        ", "Profile"),
     ("cpu            ", "CPU"),

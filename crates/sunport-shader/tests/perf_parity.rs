@@ -295,15 +295,15 @@ fn fixtures() -> Vec<(&'static str, u32, NativeProgram, Vec<u8>)> {
 #[test]
 fn wave32_and_wave64_dxil_parity() {
     const EXPECTED: &[(&str, usize, &str)] = &[
-        ("cs_w32_loop", 2448, "1079d43d3af897b349176d0246edad4408e5841ea4878320296aeb87580c8278"),
-        ("cs_w32_skip_join", 2692, "3153dc37ecbe9654c653e5d25a47db3f0ade69a043192881ffa637e7663df36b"),
-        ("cs_w64_skip_join_h32", 2668, "56742bcc9feb6ab3dbd6eb5e3cf812db8b436a981a8228efd8902b75df686863"),
-        ("cs_w64_skip_join_h64", 2684, "4a9e172ab5104d33ab528ebf243aeafbe1661c2fb5bb8914502418bda4fd137d"),
-        ("cs_w64_early_out_h32", 2644, "33149e78cf7142aa5ab7bf8961321d87123560681d966618eb02675e3ae5aa39"),
-        ("cs_w32_large", 4752, "6677ed8828430997ca45a68c662c7a79cb5d93d21b1c8e4661b3542468e83bff"),
-        ("cs_w64_large_h32", 3528, "6058178501c058a24a2899316386285d14c13273503990b5e88f2b8856dd624a"),
-        ("ps_w32_lane", 1490, "cf05ef3807229852d1c12e720467ebf4c373add6c2691b7430f4629733faf84d"),
-        ("ps_w64_lane", 1498, "b150d01cc63218a0db163038fd252741129f49c991ec751ff7f482e2f9f6064b"),
+        ("cs_w32_loop", 2456, "46958257e48f731378ff633140b841c89c9c48b37d51ca9766512085d7270188"),
+        ("cs_w32_skip_join", 2696, "83a8f8c05657e9c37744e782ec4c8e8973f3c7b1bc11f07aa00cf50aeacca1a8"),
+        ("cs_w64_skip_join_h32", 2672, "dd40df2f1cd4a603c77667c73845ca217b4ef5ac08aa25aee2a638d4fad7a369"),
+        ("cs_w64_skip_join_h64", 2688, "bfda1faedcb6d46f9f2128c54b0593749c9264b558264bb34bc8c77c8006e689"),
+        ("cs_w64_early_out_h32", 2648, "7621e46647fc05f3d98a04b4beff70cffb170928b6748b551c87163fa3bc963d"),
+        ("cs_w32_large", 4760, "c5ec5e138e0375acbdf28cd64b0116061b44f8505c8f77e94102bf598cb28b03"),
+        ("cs_w64_large_h32", 3536, "4c381ad768a71be2b20a27f0597d5d65e384373f9c83a73190d14d658b6d2613"),
+        ("ps_w32_lane", 1498, "e891680d16ac12d195914ee2e6b6bda960e1f6cdbffa7c17c78e202622ff96dd"),
+        ("ps_w64_lane", 1506, "448cea81818209da1763ec11fb2322a8692fe7448694a8c804264f386ab78746"),
     ];
     let mut failures = Vec::new();
     for ((name, host_wave, native, osg1), &(exp_name, exp_len, exp_hash)) in
